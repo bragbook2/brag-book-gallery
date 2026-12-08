@@ -59,6 +59,70 @@ class Case_Handler {
 		// Register AJAX handlers for case details loading with tracking
 		add_action( 'wp_ajax_brag_book_gallery_load_case_details_html', [ $this, 'ajax_load_case_details_html' ] );
 		add_action( 'wp_ajax_nopriv_brag_book_gallery_load_case_details_html', [ $this, 'ajax_load_case_details_html' ] );
+
+		// Case page <title>: core WordPress, then each SEO plugin's own title filter.
+		add_filter( 'document_title_parts', [ $this, 'filter_case_title_parts' ] );
+		foreach ( [ 'rank_math/frontend/title', 'wpseo_title', 'aioseo_title' ] as $title_filter ) {
+			add_filter( $title_filter, [ $this, 'filter_case_page_title' ] );
+		}
+	}
+
+	/**
+	 * Split a case title, "{procedure} #{case ID}" or the API's "{procedure} {number}".
+	 *
+	 * @since 4.9.7
+	 * @param string $case_title Case post title or API SEO title.
+	 * @return array{0: string, 1: string}|null Procedure and case number, or null without a number.
+	 */
+	private static function split_case_title( string $case_title ): ?array {
+		return preg_match( '/^(.+) (#?\d+)$/', $case_title, $matches ) ? [ $matches[1], $matches[2] ] : null;
+	}
+
+	/**
+	 * Add "Before & After" ahead of the case number in a case page's <title>.
+	 *
+	 * Only on a single case page. The API's own SEO title, "{procedure}
+	 * {number}", wins over the post title, "{procedure} #{case ID}". That title
+	 * is swapped inside the SEO plugin's title, so its separator and site name stay.
+	 *
+	 * @since 4.9.7
+	 * @param string $title The page title.
+	 * @return string The page title.
+	 */
+	public function filter_case_page_title( $title ): string {
+		$title = (string) $title;
+
+		if ( ! is_singular( Post_Types::POST_TYPE_CASES ) ) {
+			return $title;
+		}
+
+		$post_id    = get_queried_object_id();
+		$case_title = (string) get_post_meta( $post_id, 'brag_book_gallery_seo_page_title', true );
+		if ( '' === $case_title ) {
+			$case_title = (string) get_post_field( 'post_title', $post_id );
+		}
+
+		$before_after = __( 'Before & After', 'brag-book-gallery' );
+		$parts        = self::split_case_title( $case_title );
+		if ( null === $parts || str_contains( $parts[0], $before_after ) ) {
+			return $title;
+		}
+
+		return str_replace( $case_title, $parts[0] . ' ' . $before_after . ' ' . $parts[1], $title );
+	}
+
+	/**
+	 * Core WordPress counterpart of filter_case_page_title().
+	 *
+	 * @since 4.9.7
+	 * @param array $parts Document title parts.
+	 * @return array Document title parts.
+	 */
+	public function filter_case_title_parts( $parts ): array {
+		$parts          = (array) $parts;
+		$parts['title'] = $this->filter_case_page_title( $parts['title'] ?? '' );
+
+		return $parts;
 	}
 
 	/**
@@ -511,11 +575,14 @@ class Case_Handler {
 				$formatted_title = '<strong>' . esc_html( $seo_headline ) . '</strong>';
 			}
 		} else {
-			// Use default title formatting (procedure name + case ID)
-			// Replace #123 pattern with wrapped version
-			$formatted_title = preg_replace('/ (#\d+)$/', ' <span class="case-id">$1</span>', $full_title);
-			// Wrap the procedure name part in strong tag
-			$formatted_title = preg_replace('/^(.+?)( <span)/', '<strong>$1</strong>$2', $formatted_title);
+			// Default heading: "{procedure} Before & After #{case ID}".
+			$parts           = self::split_case_title( $full_title );
+			$formatted_title = null === $parts ? $full_title : sprintf(
+				'<strong>%s</strong> %s <span class="case-id">%s</span>',
+				$parts[0],
+				esc_html__( 'Before & After', 'brag-book-gallery' ),
+				$parts[1]
+			);
 		}
 
 		$html .= Gallery_Handler::render_content_title( $formatted_title );
