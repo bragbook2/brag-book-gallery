@@ -1,4 +1,4 @@
-import { escapeHtml } from './utilities.js';
+import { escapeHtml, scrollBehavior } from './utilities.js';
 
 /**
  * Search Autocomplete Component
@@ -341,7 +341,7 @@ class SearchAutocomplete {
 			item.setAttribute('aria-selected', isSelected);
 
 			if (isSelected) {
-				item.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+				item.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() });
 			}
 		});
 	}

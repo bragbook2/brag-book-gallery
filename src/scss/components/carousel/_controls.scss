@@ -30,8 +30,8 @@
 	left: auto;
 	right: auto;
 	transform: none;
-	width: 40px;
-	height: 40px;
+	width: 44px;
+	height: 44px;
 	background: #ffffff;
 	border: none;
 	border-radius: 50%;
@@ -67,7 +67,6 @@
 	}
 
 	&:focus {
-		outline: none;
 		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15), 0 0 0 3px rgba(59, 130, 246, 0.1);
 	}
 }

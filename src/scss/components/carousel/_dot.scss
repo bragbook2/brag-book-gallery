@@ -21,14 +21,10 @@
 		top: 50%;
 		left: 50%;
 		transform: translate(-50%, -50%);
-		width: var(--wp--custom--brag-book-gallery--spacer--lg,16px);
-		height: var(--wp--custom--brag-book-gallery--spacer,4px);
-		border-radius: 50%;
+		// Tap area: full gap width (more would overlap the next dot), 44px tall.
+		width: calc(100% + var(--wp--custom--brag-book-gallery--spacer--sm, 8px));
+		height: var(--wp--custom--brag-book-gallery--spacer--7xl, 44px);
 		background: transparent;
-	}
-
-	&:focus-visible {
-		outline: none;
 	}
 
 	&:hover {

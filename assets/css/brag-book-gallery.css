@@ -55,6 +55,21 @@ body.brag-book-gallery-page:not(.disable-custom-font) .brag-book-gallery-favorit
   box-sizing: border-box;
 }
 
+[class*=brag-book-gallery]:focus-visible:where(:not(input, textarea, select)) {
+  outline: 2px solid var(--wp--custom--brag-book-gallery--color--black, #030712);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [class*=brag-book-gallery],
+  [class*=brag-book-gallery]::before,
+  [class*=brag-book-gallery]::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 .brag-book-gallery-wrapper,
 .brag-book-gallery-nudity-warning--global {
   --wp--custom--brag-book-gallery--color--black: #030712;
@@ -202,8 +217,8 @@ body.brag-book-gallery-page:not(.disable-custom-font) .brag-book-gallery-favorit
 }
 .brag-book-gallery-sidebar-close {
   margin-left: auto;
-  width: calc(8 * var(--wp--custom--brag-book-gallery--spacer, 4px));
-  height: calc(8 * var(--wp--custom--brag-book-gallery--spacer, 4px));
+  width: calc(11 * var(--wp--custom--brag-book-gallery--spacer, 4px));
+  height: calc(11 * var(--wp--custom--brag-book-gallery--spacer, 4px));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -217,9 +232,6 @@ body.brag-book-gallery-page:not(.disable-custom-font) .brag-book-gallery-favorit
   width: calc(5 * var(--wp--custom--brag-book-gallery--spacer, 4px));
   height: calc(5 * var(--wp--custom--brag-book-gallery--spacer, 4px));
   stroke: var(--wp--custom--brag-book-gallery--color--black);
-}
-.brag-book-gallery-sidebar-close:focus {
-  outline: none;
 }
 
 .brag-book-gallery-main-content {
@@ -311,8 +323,8 @@ body.brag-book-gallery-page:not(.disable-custom-font) .brag-book-gallery-favorit
   display: flex;
   align-items: center;
   justify-content: center;
-  width: calc(10 * var(--wp--custom--brag-book-gallery--spacer, 4px));
-  height: calc(10 * var(--wp--custom--brag-book-gallery--spacer, 4px));
+  width: calc(11 * var(--wp--custom--brag-book-gallery--spacer, 4px));
+  height: calc(11 * var(--wp--custom--brag-book-gallery--spacer, 4px));
   border: 0 none;
   background: transparent;
   border-radius: var(--wp--custom--brag-book-gallery--rounded-full);
@@ -324,10 +336,6 @@ body.brag-book-gallery-page:not(.disable-custom-font) .brag-book-gallery-favorit
   position: relative;
   z-index: 30;
   pointer-events: auto;
-}
-.brag-book-gallery-favorite-button:focus,
-.brag-book-gallery-share-button:focus {
-  outline: none;
 }
 .brag-book-gallery-favorite-button svg,
 .brag-book-gallery-share-button svg {
@@ -533,8 +541,8 @@ body.brag-book-gallery-page:not(.disable-custom-font) .brag-book-gallery-favorit
   left: auto;
   right: auto;
   transform: none;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   background: #ffffff;
   border: none;
   border-radius: 50%;
@@ -563,7 +571,6 @@ body.brag-book-gallery-page:not(.disable-custom-font) .brag-book-gallery-favorit
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 }
 .brag-book-gallery-carousel-btn:focus {
-  outline: none;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15), 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
@@ -613,13 +620,9 @@ body.brag-book-gallery-page:not(.disable-custom-font) .brag-book-gallery-favorit
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: var(--wp--custom--brag-book-gallery--spacer--lg, 16px);
-  height: var(--wp--custom--brag-book-gallery--spacer, 4px);
-  border-radius: 50%;
+  width: calc(100% + var(--wp--custom--brag-book-gallery--spacer--sm, 8px));
+  height: var(--wp--custom--brag-book-gallery--spacer--7xl, 44px);
   background: transparent;
-}
-.brag-book-gallery-pagination-dot:focus-visible {
-  outline: none;
 }
 .brag-book-gallery-pagination-dot:hover {
   background: var(--wp--custom--brag-book-gallery--color--gray);
@@ -675,9 +678,6 @@ body.brag-book-gallery-page:not(.disable-custom-font) .brag-book-gallery-favorit
   box-shadow: var(--wp--custom--brag-book-gallery--shadow-lg);
   overflow: hidden;
   cursor: pointer;
-}
-.brag-book-gallery-case-card-link:focus {
-  outline: none;
 }
 .brag-book-gallery-case-card-summary {
   display: flex;
@@ -761,9 +761,6 @@ body.brag-book-gallery-page:not(.disable-custom-font) .brag-book-gallery-favorit
   transition: var(--wp--custom--brag-book-gallery--transition);
   width: 20px !important;
   height: 20px !important;
-}
-.brag-book-gallery-case-card-summary:focus {
-  outline: none;
 }
 .brag-book-gallery-case-card-details-content {
   display: flex;
@@ -1440,9 +1437,6 @@ details[open] .brag-book-gallery-gallery-selector__panel {
 .brag-book-gallery-category-link:hover, .brag-book-gallery-category-link:active {
   background-color: var(--wp--custom--brag-book-gallery--color--lightest-gray);
 }
-.brag-book-gallery-category-link:focus {
-  outline: 0 none;
-}
 
 .brag-book-gallery-category-name {
   flex: 1;
@@ -1493,9 +1487,6 @@ details[open] .brag-book-gallery-gallery-selector__panel {
   flex-shrink: 0;
   width: 16px;
   height: 16px;
-}
-.brag-book-gallery-back-to-categories:focus {
-  outline: 0 none;
 }
 
 .brag-book-gallery-tiles-view .brag-book-gallery-search-wrapper {
@@ -2258,9 +2249,6 @@ html.nudity-accepted-preload .brag-book-gallery-nudity-blur, body.nudity-accepte
   border-color: var(--wp--custom--brag-book-gallery--color--black, #1a1a2e);
   box-shadow: var(--wp--custom--brag-book-gallery--shadow-lg);
 }
-.brag-book-gallery-thumbnail-item:focus {
-  outline: none;
-}
 .brag-book-gallery-thumbnail-item img {
   width: 100%;
   height: auto;
@@ -2597,8 +2585,8 @@ html.nudity-accepted-preload .brag-book-gallery-nudity-blur, body.nudity-accepte
   margin-bottom: var(--wp--custom--brag-book-gallery--spacer--2xl);
 }
 .brag-book-gallery-dialog-close {
-  width: var(--wp--custom--brag-book-gallery--spacer--4xl, 32px);
-  height: var(--wp--custom--brag-book-gallery--spacer--4xl, 32px);
+  width: var(--wp--custom--brag-book-gallery--spacer--7xl, 44px);
+  height: var(--wp--custom--brag-book-gallery--spacer--7xl, 44px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2617,9 +2605,6 @@ html.nudity-accepted-preload .brag-book-gallery-nudity-blur, body.nudity-accepte
 }
 .brag-book-gallery-dialog-close:hover {
   background: var(--wp--custom--brag-book-gallery--color--light-gray);
-}
-.brag-book-gallery-dialog-close:focus {
-  outline: none;
 }
 
 @keyframes dialogFadeIn {
@@ -2671,9 +2656,6 @@ html.nudity-accepted-preload .brag-book-gallery-nudity-blur, body.nudity-accepte
 }
 .brag-book-gallery-favorites-link:hover {
   background: var(--wp--custom--brag-book-gallery--color--lighter-gray);
-}
-.brag-book-gallery-favorites-link:focus {
-  outline: none;
 }
 
 .brag-book-gallery-favorites-user,
@@ -3119,9 +3101,6 @@ details[open] .brag-book-gallery-filter-dropdown__panel {
 .brag-book-gallery-filter-label__arrow .brag-book-gallery-filter[open] {
   transform: rotate(180deg);
 }
-.brag-book-gallery-filter-label:focus {
-  outline: none;
-}
 
 .brag-book-gallery-filter-options {
   padding: 0 !important;
@@ -3195,7 +3174,6 @@ details[open] .brag-book-gallery-filter-options {
   background-repeat: no-repeat;
 }
 .brag-book-gallery-filter-option input[type=checkbox]:focus {
-  outline: none;
   box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.1);
 }
 .brag-book-gallery-filter-option label {
@@ -3372,9 +3350,6 @@ details[open] .brag-book-gallery-filter-dropdown__toggle.has-active-filters {
   text-decoration: none;
   transition: all 150ms ease;
   border: 0 none;
-}
-.brag-book-gallery-clear-all-filters:focus {
-  outline: none;
 }
 .brag-book-gallery-clear-all-filters:hover {
   color: #1a3bb3;
@@ -3851,9 +3826,6 @@ details[open] .brag-book-gallery-filter-dropdown__panel .brag-book-gallery-filte
 .brag-book-gallery-procedure-link:hover, .brag-book-gallery-procedure-link:focus {
   text-decoration: none;
 }
-.brag-book-gallery-procedure-link:focus {
-  outline: 0 none;
-}
 
 .brag-book-gallery-case-image-pair {
   display: grid;
@@ -4243,13 +4215,9 @@ details[open] .brag-book-gallery-filter-dropdown__panel .brag-book-gallery-filte
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: var(--wp--custom--brag-book-gallery--spacer--lg, 16px);
-  height: var(--wp--custom--brag-book-gallery--spacer, 4px);
-  border-radius: 50%;
+  width: calc(100% + var(--wp--custom--brag-book-gallery--spacer--sm, 8px));
+  height: var(--wp--custom--brag-book-gallery--spacer--7xl, 44px);
   background: transparent;
-}
-.brag-book-gallery-case-carousel-dot:focus-visible {
-  outline: none;
 }
 .brag-book-gallery-case-carousel-dot:hover {
   background: var(--wp--custom--brag-book-gallery--color--gray);
@@ -4286,6 +4254,12 @@ details[open] .brag-book-gallery-filter-dropdown__panel .brag-book-gallery-filte
   border-top-color: var(--wp--custom--brag-book-gallery--color--primary, #CC0000);
   border-radius: 50%;
   animation: spin 1s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .brag-book-gallery-loading::before {
+    animation-duration: 2s !important;
+    animation-iteration-count: infinite !important;
+  }
 }
 .brag-book-gallery-loading.brag-book-gallery-loading--fullscreen {
   position: fixed;
@@ -5474,7 +5448,6 @@ input[type=search].brag-book-gallery-mobile-search-input:focus {
   color: #fff;
 }
 .brag-book-gallery-share-dropdown-item:focus {
-  outline: none;
   background-color: hsla(0, 0%, 100%, 0.15);
   color: #fff;
 }

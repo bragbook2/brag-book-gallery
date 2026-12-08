@@ -2104,8 +2104,9 @@ final class Cases_Handler {
 							?>
 							<button class="brag-book-gallery-favorite-button"
 									data-favorited="false"
+									aria-pressed="false"
 									data-item-id="<?php echo esc_attr( $favorite_item_id ); ?>"
-									aria-label="Add to favorites">
+									aria-label="Favorite">
 								<svg fill="rgba(255, 255, 255, 0.5)" stroke="white" stroke-width="2"
 									 viewBox="0 0 24 24">
 									<path

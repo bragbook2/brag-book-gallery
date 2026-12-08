@@ -455,7 +455,7 @@ class FilterSystem {
 
         // Scroll to top of content
         galleryContent.scrollIntoView({
-          behavior: 'smooth',
+          behavior: (0,_utilities_js__WEBPACK_IMPORTED_MODULE_0__.scrollBehavior)(),
           block: 'start'
         });
 
@@ -733,7 +733,7 @@ class FilterSystem {
       const offsetTop = wrapper.getBoundingClientRect().top + window.pageYOffset - 20;
       window.scrollTo({
         top: offsetTop,
-        behavior: 'smooth'
+        behavior: (0,_utilities_js__WEBPACK_IMPORTED_MODULE_0__.scrollBehavior)()
       });
     }
   }

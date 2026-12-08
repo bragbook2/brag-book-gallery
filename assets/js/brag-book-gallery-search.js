@@ -316,7 +316,7 @@ class SearchAutocomplete {
       if (isSelected) {
         item.scrollIntoView({
           block: 'nearest',
-          behavior: 'smooth'
+          behavior: (0,_utilities_js__WEBPACK_IMPORTED_MODULE_0__.scrollBehavior)()
         });
       }
     });

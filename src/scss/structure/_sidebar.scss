@@ -62,8 +62,8 @@
 
 	&-close {
 		margin-left: auto;
-		width: calc( 8 * var(--wp--custom--brag-book-gallery--spacer,4px) );
-		height: calc( 8 * var(--wp--custom--brag-book-gallery--spacer,4px) );
+		width: calc( 11 * var(--wp--custom--brag-book-gallery--spacer,4px) );
+		height: calc( 11 * var(--wp--custom--brag-book-gallery--spacer,4px) );
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -77,10 +77,6 @@
 			width: calc( 5 * var(--wp--custom--brag-book-gallery--spacer,4px) );
 			height: calc( 5 * var(--wp--custom--brag-book-gallery--spacer,4px) );
 			stroke: var(--wp--custom--brag-book-gallery--color--black);
-		}
-
-		&:focus {
-			outline: none;
 		}
 	}
 }

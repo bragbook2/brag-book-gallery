@@ -9,6 +9,8 @@
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _dialog_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./dialog.js */ "./src/js/modules/dialog.js");
+/* harmony import */ var _utilities_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./utilities.js */ "./src/js/modules/utilities.js");
+
 
 
 /**
@@ -187,14 +189,14 @@ class FavoritesManager {
   addFavorite(itemId, button) {
     // Update the clicked button
     if (button) {
-      button.dataset.favorited = 'true';
+      (0,_utilities_js__WEBPACK_IMPORTED_MODULE_1__.setFavorited)(button, true);
     }
 
     // Also update any other buttons for the same item
     const allButtons = document.querySelectorAll(`[data-item-id="${itemId}"], [data-case-id="${itemId}"]`);
     allButtons.forEach(btn => {
       if (btn.dataset.favorited !== undefined) {
-        btn.dataset.favorited = 'true';
+        (0,_utilities_js__WEBPACK_IMPORTED_MODULE_1__.setFavorited)(btn, true);
       }
     });
 
@@ -227,15 +229,15 @@ class FavoritesManager {
     if (!button) {
       const buttons = document.querySelectorAll(`[data-item-id="${itemId}"][data-favorited="true"], [data-case-id="${itemId}"][data-favorited="true"]`);
       buttons.forEach(btn => {
-        btn.dataset.favorited = 'false';
+        (0,_utilities_js__WEBPACK_IMPORTED_MODULE_1__.setFavorited)(btn, false);
       });
     } else {
       // Update the specific button and find related buttons
-      button.dataset.favorited = 'false';
+      (0,_utilities_js__WEBPACK_IMPORTED_MODULE_1__.setFavorited)(button, false);
       const otherButtons = document.querySelectorAll(`[data-item-id="${itemId}"], [data-case-id="${itemId}"]`);
       otherButtons.forEach(btn => {
         if (btn !== button && btn.dataset.favorited !== undefined) {
-          btn.dataset.favorited = 'false';
+          (0,_utilities_js__WEBPACK_IMPORTED_MODULE_1__.setFavorited)(btn, false);
         }
       });
     }
@@ -376,7 +378,7 @@ class FavoritesManager {
     const buttons = document.querySelectorAll(`[data-item-id="${caseId}"], [data-case-id="${caseId}"], ` + `.brag-book-gallery-case-card[data-post-id="${caseId}"] [data-favorited], ` + `.brag-book-gallery-case-card[data-case-id="${caseId}"] [data-favorited]`);
     buttons.forEach(btn => {
       if (btn.dataset.favorited !== undefined) {
-        btn.dataset.favorited = 'true';
+        (0,_utilities_js__WEBPACK_IMPORTED_MODULE_1__.setFavorited)(btn, true);
       }
     });
 
@@ -437,7 +439,7 @@ class FavoritesManager {
     // Update button states
     const buttons = document.querySelectorAll(`[data-item-id="${itemId}"][data-favorited="true"]`);
     buttons.forEach(btn => {
-      btn.dataset.favorited = 'false';
+      (0,_utilities_js__WEBPACK_IMPORTED_MODULE_1__.setFavorited)(btn, false);
     });
 
     // Remove from internal favorites collection
@@ -1065,9 +1067,9 @@ class FavoritesManager {
 
       // Update button state based on whether item is favorited
       if (itemId && this.favorites.has(itemId)) {
-        button.dataset.favorited = 'true';
+        (0,_utilities_js__WEBPACK_IMPORTED_MODULE_1__.setFavorited)(button, true);
       } else if (itemId) {
-        button.dataset.favorited = 'false';
+        (0,_utilities_js__WEBPACK_IMPORTED_MODULE_1__.setFavorited)(button, false);
       }
     });
   }
@@ -1088,7 +1090,7 @@ class FavoritesManager {
           const buttons = document.querySelectorAll(`[data-item-id="${itemId}"], [data-case-id="${itemId}"]`);
           buttons.forEach(button => {
             if (button.dataset.favorited !== undefined) {
-              button.dataset.favorited = 'true';
+              (0,_utilities_js__WEBPACK_IMPORTED_MODULE_1__.setFavorited)(button, true);
             }
           });
         });

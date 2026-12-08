@@ -44,10 +44,6 @@
 		box-shadow: var(--wp--custom--brag-book-gallery--shadow-lg);
 		overflow: hidden;
 		cursor: pointer;
-
-		&:focus {
-			outline: none;
-		}
 	}
 
 	&-summary {
@@ -139,10 +135,6 @@
 				width: 20px !important;
 				height: 20px !important;
 			}
-		}
-
-		&:focus {
-			outline: none;
 		}
 	}
 

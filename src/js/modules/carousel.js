@@ -2,6 +2,9 @@
  * Carousel Component for BRAGBook Gallery
  * Adapted from Blocksmith carousel with BRAGBook-specific selectors
  */
+
+import { prefersReducedMotion, scrollBehavior } from './utilities.js';
+
 class Carousel {
 	constructor(options) {
 		this.wrappers = {};
@@ -88,7 +91,7 @@ class Carousel {
 					// If we're at the end, go back to start
 					scroll.scrollTo({
 						left: 0,
-						behavior: 'smooth'
+						behavior: scrollBehavior()
 					});
 				} else {
 					// Otherwise, move to next slide
@@ -100,7 +103,7 @@ class Carousel {
 
 					scroll.scrollTo({
 						left: scroll.scrollLeft + slideWidth,
-						behavior: 'smooth'
+						behavior: scrollBehavior()
 					});
 				}
 			}
@@ -115,7 +118,7 @@ class Carousel {
 	};
 
 	setupAutoplay = (object) => {
-		if (!object.autoplay) return;
+		if (!object.autoplay || prefersReducedMotion()) return;
 
 		// Start autoplay
 		this.startAutoplay(object);
@@ -575,7 +578,7 @@ class Carousel {
 		try {
 			element.scrollTo({
 				left: targetScroll,
-				behavior: 'smooth'
+				behavior: scrollBehavior()
 			});
 		} catch (e) {
 			// Fallback for older browsers
