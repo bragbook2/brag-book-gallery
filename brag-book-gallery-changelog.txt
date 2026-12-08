@@ -1,6 +1,8 @@
 === BRAGBook Gallery Changelog ===
 
-= Unreleased =
+= 4.9.7 (2026-12-08) =
+
+Stable release of the 4.9.7 line. Includes 4.9.7-beta1 to beta3 below.
 
 Changed:
 * Case_Handler::render_case_detail_view() default heading is "<strong>{procedure}</strong> Before & After <span class=\"case-id\">#{id}</span>"; the SEO headline still overrides it

@@ -4,7 +4,10 @@ All notable changes to the BRAGBook Gallery plugin will be documented in this fi
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [4.9.7] - 2026-12-08 (Stable Release)
+
+Stable release of the 4.9.7 line. It includes the 4.9.7-beta1 to beta3
+entries below, and these changes since beta3.
 
 ### Changed
 

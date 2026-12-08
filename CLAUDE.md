@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-BRAGBook Gallery is a WordPress plugin (v4.9.7-beta3) for before/after medical and cosmetic procedure galleries. Cases, procedures, providers and practices are synced from the BRAGBook API into WordPress post types and taxonomies, then rendered by shortcodes. PHP 8.2+ with namespaces (`BRAGBookGallery\Includes\...`), WordPress 6.8+, WordPress coding standards.
+BRAGBook Gallery is a WordPress plugin (v4.9.7) for before/after medical and cosmetic procedure galleries. Cases, procedures, providers and practices are synced from the BRAGBook API into WordPress post types and taxonomies, then rendered by shortcodes. PHP 8.2+ with namespaces (`BRAGBookGallery\Includes\...`), WordPress 6.8+, WordPress coding standards.
 
 ## Commands
 

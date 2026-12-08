@@ -4,7 +4,7 @@ Tags: gallery, before-after, medical, cosmetic, procedures
 Requires at least: 6.8
 Tested up to: 6.9
 Requires PHP: 8.2
-Stable tag: 4.9.6
+Stable tag: 4.9.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -93,7 +93,8 @@ Uninstalling the plugin removes all plugin settings, custom database tables, tra
 
 == Changelog ==
 
-= Unreleased =
+= 4.9.7 =
+* Stable release of 4.9.7. It includes everything in 4.9.7-beta1 to beta3 below, and these changes:
 * Changed: Case pages are titled "{procedure} Before & After" and the case number, in the heading and the browser tab.
 * Changed: On a provider page, the procedure menu shows only that provider's procedures and case counts.
 * Changed: Clicking a procedure in a provider page's menu opens it with that provider still selected.
