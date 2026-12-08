@@ -93,6 +93,16 @@ Uninstalling the plugin removes all plugin settings, custom database tables, tra
 
 == Changelog ==
 
+= Unreleased =
+* Changed: Case pages are titled "{procedure} Before & After" and the case number, in the heading and the browser tab.
+* Changed: On a provider page, the procedure menu shows only that provider's procedures and case counts.
+* Changed: Clicking a procedure in a provider page's menu opens it with that provider still selected.
+* Fixed: The Age filter shows on the procedures grid again.
+* Fixed: Animations, smooth scrolling and carousel autoplay stop for visitors who ask for reduced motion.
+* Fixed: Keyboard users see a focus ring on buttons and links again.
+* Fixed: Heart, share, carousel and close buttons are larger and easier to tap.
+* Fixed: Screen readers announce whether a case is in your favorites.
+
 = 4.9.7-beta3 =
 * Added: You can sort the provider filter by surname. Find it in Settings > General > Providers & Locations.
 * Added: Provider sync fills in a provider's Profile URL when it is empty. It never replaces a URL you entered.
