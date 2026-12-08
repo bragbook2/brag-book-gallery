@@ -4,6 +4,38 @@ All notable changes to the BRAGBook Gallery plugin will be documented in this fi
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **Case page heading and title**: a case page now reads
+  "{procedure} Before & After #{case ID}" by default. The `<title>` adds
+  "Before & After" ahead of the case number in the API's SEO title (or in the
+  post title when the API sends none). A title that already says it, or has no
+  number at the end, is left alone. Only single case pages change.
+- **Provider menu on provider pages**: the procedure menu on a provider page
+  lists only the procedures that provider has published cases in, with that
+  provider's case counts. Categories with none are hidden.
+- **Provider kept on procedure pages**: menu links on a provider page carry
+  `?provider={slug}`, so the procedure page opens with that provider chosen in
+  the provider filter.
+
+### Fixed
+
+- **Age filter on the procedures grid**: case cards read the age from
+  `brag_book_gallery_age`, which nothing writes. They now read
+  `brag_book_gallery_patient_age`, the key the sync stores, so cards print
+  `data-age` and the Age filter appears.
+- **Reduced motion**: gallery animations and smooth scrolling stop when the
+  visitor asks for reduced motion, and the carousel does not autoplay. The
+  loading spinner keeps a slow spin so it still shows progress.
+- **Keyboard focus**: removed the rules that hid the focus outline. Buttons and
+  links show one shared focus ring.
+- **Tap targets**: heart, share, carousel arrow and close buttons are 44px, and
+  carousel dots have a 44px-tall tap area.
+- **Favorite button state**: heart buttons report `aria-pressed` and keep the
+  label "Favorite", so screen readers announce whether a case is saved.
+
 ## [4.9.7-beta3] - 2026-11-20 (Beta Release)
 
 ### Added

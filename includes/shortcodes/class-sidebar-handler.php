@@ -16,6 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+use BRAGBookGallery\Includes\Extend\Post_Types;
 use BRAGBookGallery\Includes\Extend\Taxonomies;
 use BRAGBookGallery\Includes\Core\Setup;
 use BRAGBookGallery\Includes\Resources\Asset_Manager;
@@ -29,6 +30,13 @@ use BRAGBookGallery\Includes\Resources\Asset_Manager;
  * @since 3.0.0
  */
 class Sidebar_Handler {
+
+	/**
+	 * Provider slug the menu links carry, so the procedure page keeps the provider.
+	 *
+	 * @var string
+	 */
+	private string $provider_slug = '';
 
 	/**
 	 * Initialize the sidebar handler
@@ -142,6 +150,7 @@ class Sidebar_Handler {
 			array(
 				'show_counts' => 'true',
 				'hide_empty'  => 'true',
+				'provider'    => '0',
 			),
 			$atts,
 			'brag_book_gallery_sidebar'
@@ -154,7 +163,8 @@ class Sidebar_Handler {
 		// Generate sidebar HTML directly
 		$output = $this->generate_sidebar_html(
 			$show_counts,
-			$hide_empty
+			$hide_empty,
+			absint( $atts['provider'] )
 		);
 
 		// Clean up whitespace but maintain formatting (wpautop prevention handled by block filter)
@@ -170,11 +180,12 @@ class Sidebar_Handler {
 	 *
 	 * @param bool $show_counts Whether to include case counts.
 	 * @param bool $hide_empty Whether to hide empty categories.
+	 * @param int  $provider_term_id Provider term ID to limit the menu to, or 0 for all.
 	 *
 	 * @return string Generated sidebar HTML.
 	 * @since 3.0.0
 	 */
-	public function generate_sidebar_html( bool $show_counts = true, bool $hide_empty = true ): string {
+	public function generate_sidebar_html( bool $show_counts = true, bool $hide_empty = true, int $provider_term_id = 0 ): string {
 
 		// Get all parent procedures (categories).
 		$parent_terms = get_terms( [
@@ -197,9 +208,13 @@ class Sidebar_Handler {
 			return $order_a - $order_b;
 		} );
 
+		$provider            = $provider_term_id > 0 ? get_term( $provider_term_id, Taxonomies::TAXONOMY_PROVIDERS ) : null;
+		$this->provider_slug = $provider instanceof \WP_Term ? $provider->slug : '';
+		$provider_counts     = $provider_term_id > 0 ? $this->get_provider_procedure_counts( $provider_term_id ) : null;
+
 		$filters = [];
 		foreach ( $parent_terms as $parent_term ) {
-			$filter = $this->generate_category_filter( $parent_term, $show_counts, $hide_empty );
+			$filter = $this->generate_category_filter( $parent_term, $show_counts, $hide_empty, $provider_counts );
 			if ( ! empty( $filter ) ) {
 				$filters[] = $filter;
 			}
@@ -217,11 +232,12 @@ class Sidebar_Handler {
 	 * @param \WP_Term $parent_term The parent category term.
 	 * @param bool $show_counts Whether to include case counts.
 	 * @param bool $hide_empty Whether to hide empty categories.
+	 * @param array<int, int>|null $provider_counts Provider case counts by procedure term ID, or null for all.
 	 *
 	 * @return string Category filter HTML.
 	 * @since 3.0.0
 	 */
-	private function generate_category_filter( \WP_Term $parent_term, bool $show_counts, bool $hide_empty ): string {
+	private function generate_category_filter( \WP_Term $parent_term, bool $show_counts, bool $hide_empty, ?array $provider_counts = null ): string {
 		// Get child procedures for this category
 		$child_terms = get_terms( [
 			'taxonomy'   => Taxonomies::TAXONOMY_PROCEDURES,
@@ -233,6 +249,21 @@ class Sidebar_Handler {
 
 		if ( is_wp_error( $child_terms ) ) {
 			$child_terms = [];
+		}
+
+		// On a provider page keep only the provider's procedures, counted for that provider.
+		if ( null !== $provider_counts ) {
+			$child_terms = array_values(
+				array_filter( $child_terms, static fn( $term ) => isset( $provider_counts[ $term->term_id ] ) )
+			);
+
+			if ( empty( $child_terms ) ) {
+				return '';
+			}
+
+			foreach ( $child_terms as $child_term ) {
+				$child_term->count = $provider_counts[ $child_term->term_id ];
+			}
 		}
 
 		// Sort child procedures by procedure_order (set from the manifest during
@@ -375,6 +406,8 @@ class Sidebar_Handler {
 		$procedure_url = get_term_link( $procedure );
 		if ( is_wp_error( $procedure_url ) ) {
 			$procedure_url = '#';
+		} elseif ( '' !== $this->provider_slug ) {
+			$procedure_url = add_query_arg( 'provider', $this->provider_slug, $procedure_url );
 		}
 
 		// Generate procedure link
@@ -474,6 +507,48 @@ class Sidebar_Handler {
 		}
 
 		return $sidebar_data;
+	}
+
+	/**
+	 * Count a provider's published cases per procedure term.
+	 *
+	 * @param int $provider_term_id Provider term ID.
+	 *
+	 * @return array<int, int> Case counts keyed by procedure term ID.
+	 * @since 4.9.7
+	 */
+	private function get_provider_procedure_counts( int $provider_term_id ): array {
+		$query = new \WP_Query( [
+			'post_type'      => Post_Types::POST_TYPE_CASES,
+			'post_status'    => 'publish',
+			'posts_per_page' => -1,
+			'fields'         => 'ids',
+			'no_found_rows'  => true,
+			'tax_query'      => [
+				[
+					'taxonomy' => Taxonomies::TAXONOMY_PROVIDERS,
+					'field'    => 'term_id',
+					'terms'    => [ $provider_term_id ],
+				],
+			],
+		] );
+
+		if ( empty( $query->posts ) ) {
+			return [];
+		}
+
+		$rows = wp_get_object_terms( $query->posts, Taxonomies::TAXONOMY_PROCEDURES, [ 'fields' => 'all_with_object_id' ] );
+
+		if ( is_wp_error( $rows ) ) {
+			return [];
+		}
+
+		$counts = [];
+		foreach ( $rows as $row ) {
+			$counts[ $row->term_id ] = ( $counts[ $row->term_id ] ?? 0 ) + 1;
+		}
+
+		return $counts;
 	}
 
 	/**

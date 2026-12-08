@@ -124,6 +124,13 @@ import { escapeHtml } from './modules/utilities.js';
 				}
 			});
 		}
+
+		// Menu links on a provider page carry ?provider=, so arrive with that provider chosen.
+		const preselect = isProcedureMode ? '' : new URLSearchParams(window.location.search).get('provider');
+		const preselected = preselect && options.find((option) => option.getAttribute('data-provider-slug') === preselect);
+		if (preselected) {
+			preselected.click();
+		}
 	}
 
 	/**

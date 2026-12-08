@@ -1309,8 +1309,9 @@ final class Gallery_Handler {
 					<aside class="brag-book-gallery-nav"
 						   aria-label="Procedure filters">
 						<?php
-						// Generate sidebar content using shortcode
-						echo do_shortcode( '[brag_book_gallery_sidebar]' );
+						// Generate sidebar content using shortcode. A provider page lists only that provider's procedures.
+						$provider_term_id = ( $current_taxonomy instanceof \WP_Term && Taxonomies::TAXONOMY_PROVIDERS === $current_taxonomy->taxonomy ) ? $current_taxonomy->term_id : 0;
+						echo do_shortcode( sprintf( '[brag_book_gallery_sidebar provider="%d"]', $provider_term_id ) );
 						?>
 					</aside>
 

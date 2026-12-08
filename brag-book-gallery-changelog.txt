@@ -1,5 +1,20 @@
 === BRAGBook Gallery Changelog ===
 
+= Unreleased =
+
+Changed:
+* Case_Handler::render_case_detail_view() default heading is "<strong>{procedure}</strong> Before & After <span class=\"case-id\">#{id}</span>"; the SEO headline still overrides it
+* Case_Handler::filter_case_page_title() on document_title_parts, rank_math/frontend/title, wpseo_title and aioseo_title: on single brag_book_cases pages, inserts "Before & After" before the trailing number of brag_book_gallery_seo_page_title (or the post title when empty); skipped when already present or no trailing number
+* Sidebar_Handler: [brag_book_gallery_sidebar provider="{term_id}"] limits the nav to procedures with published cases for that provider (counts from wp_get_object_terms all_with_object_id) and hides empty categories; Gallery_Handler passes the provider term on provider archives
+* Sidebar_Handler adds ?provider={slug} to nav links on provider archives; provider-filter.js selects the matching provider option on load
+
+Fixed:
+* Cases_Handler::render_wordpress_case_card() reads brag_book_gallery_patient_age (was brag_book_gallery_age), so cards print data-age
+* Reduced motion: global prefers-reduced-motion block, scrollBehavior() helper replaces behavior: 'smooth', carousel autoplay skipped; .brag-book-gallery-loading::before keeps a 2s infinite spin
+* Removed outline: none on :focus/:focus-visible in 15 SCSS files; shared [class*='brag-book-gallery']:focus-visible ring (inputs excluded)
+* 44px heart, share, carousel, dialog close and sidebar close buttons; 44px-tall dot ::after tap area
+* setFavorited() sets data-favorited and aria-pressed; heart buttons use a constant "Favorite" label
+
 = 4.9.7-beta3 (2026-11-20) =
 
 Added:
