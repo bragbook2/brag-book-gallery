@@ -1930,7 +1930,7 @@ final class Cases_Handler {
 		);
 		$case_id   = get_post_meta( $post_id, 'brag_book_gallery_case_id', true );
 		$gender    = get_post_meta( $post_id, 'brag_book_gallery_gender', true );
-		$age       = get_post_meta( $post_id, 'brag_book_gallery_age', true );
+		$age       = get_post_meta( $post_id, 'brag_book_gallery_patient_age', true );
 		$ethnicity = get_post_meta( $post_id, 'brag_book_gallery_ethnicity', true );
 
 		// Initialize current API procedure ID (will be set on taxonomy pages)
