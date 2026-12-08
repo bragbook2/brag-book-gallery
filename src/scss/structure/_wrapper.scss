@@ -21,6 +21,27 @@
 	box-sizing: border-box
 }
 
+// Attribute selector so the ring also reaches the carousel, dialog and drawer,
+// and outranks host-theme resets like `button:focus { outline: 0 }`.
+// Loaded before components, so a component's own :focus-visible style wins.
+// Text fields keep their own border focus style; :where() adds no specificity.
+// A fixed color, because currentColor comes from the host theme and can vanish.
+[class*='brag-book-gallery']:focus-visible:where(:not(input, textarea, select)) {
+	outline: 2px solid var(--wp--custom--brag-book-gallery--color--black, #030712);
+	outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[class*='brag-book-gallery'],
+	[class*='brag-book-gallery']::before,
+	[class*='brag-book-gallery']::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}
+
 // The global nudity warning is printed in wp_footer, outside the gallery
 // wrapper, so it needs the same custom properties or every var() in it resolves
 // to nothing (an invalid background, white text on white).

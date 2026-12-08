@@ -1,4 +1,4 @@
-import { escapeHtml } from './utilities.js';
+import { escapeHtml, scrollBehavior } from './utilities.js';
 
 /**
  * Filter System Component
@@ -461,7 +461,7 @@ class FilterSystem {
 					}
 
 					// Scroll to top of content
-					galleryContent.scrollIntoView({ behavior: 'smooth', block: 'start' });
+					galleryContent.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
 
 					// Badge updates handled by demographic filters only
 					// this.updateFilterBadges();
@@ -765,7 +765,7 @@ class FilterSystem {
 			const offsetTop = wrapper.getBoundingClientRect().top + window.pageYOffset - 20;
 			window.scrollTo({
 				top: offsetTop,
-				behavior: 'smooth'
+				behavior: scrollBehavior()
 			});
 		}
 	}

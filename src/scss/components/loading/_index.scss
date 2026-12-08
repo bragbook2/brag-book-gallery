@@ -29,6 +29,13 @@
 		border-top-color: var(--wp--custom--brag-book-gallery--color--primary, #CC0000);
 		border-radius: 50%;
 		animation: spin 1s linear infinite;
+
+		// The global reduced-motion rule would freeze this, and a still spinner
+		// reads as a stuck page. A slow spin in place is a gentle motion, so keep it.
+		@media (prefers-reduced-motion: reduce) {
+			animation-duration: 2s !important;
+			animation-iteration-count: infinite !important;
+		}
 	}
 
 	// Full-screen loading overlay variant

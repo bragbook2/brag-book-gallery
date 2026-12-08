@@ -1,6 +1,6 @@
 import BRAGbookGalleryApp from './main-app.js';
 import Carousel from './carousel.js';
-import { NudityWarningManager, PhoneFormatter, escapeHtml } from './utilities.js';
+import { NudityWarningManager, PhoneFormatter, escapeHtml, scrollBehavior } from './utilities.js';
 
 /**
  * Global utility functions for the BRAG book Gallery
@@ -1439,10 +1439,10 @@ window.loadCaseDetailsWithName = function(caseId, procedureId, procedureSlug, pr
 				// Scroll to top of gallery content area smoothly after content loads
 				const wrapper = document.querySelector('.brag-book-gallery-wrapper');
 				if (wrapper) {
-					wrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
+					wrapper.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
 				} else {
 					// Fallback to scrolling to gallery content
-					galleryContent.scrollIntoView({ behavior: 'smooth', block: 'start' });
+					galleryContent.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
 				}
 			} else {
 				let errorMessage = 'Unknown error';

@@ -198,4 +198,34 @@ function escapeHtml(value) {
 		.replace(/'/g, '&#039;');
 }
 
-export { NudityWarningManager, PhoneFormatter, escapeHtml };
+/**
+ * Set a favorite button's saved state.
+ *
+ * data-favorited drives the styling; aria-pressed tells assistive technology.
+ * Case cards carry data-favorited too, and aria-pressed is only valid on a button.
+ *
+ * @param {HTMLElement} element Favorite button or case card.
+ * @param {boolean}     isSaved Whether the case is in the favorites.
+ */
+function setFavorited(element, isSaved) {
+	element.dataset.favorited = String(isSaved);
+	if (element.tagName === 'BUTTON') {
+		element.setAttribute('aria-pressed', String(isSaved));
+	}
+}
+
+const prefersReducedMotion = () =>
+	window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// An explicit scroll behavior overrides the CSS reduced-motion rule, so scroll
+// calls ask here instead of passing 'smooth'.
+const scrollBehavior = () => (prefersReducedMotion() ? 'auto' : 'smooth');
+
+export {
+	NudityWarningManager,
+	PhoneFormatter,
+	escapeHtml,
+	setFavorited,
+	prefersReducedMotion,
+	scrollBehavior,
+};

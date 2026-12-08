@@ -9,10 +9,13 @@
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _utilities_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./utilities.js */ "./src/js/modules/utilities.js");
 /**
  * Carousel Component for BRAGBook Gallery
  * Adapted from Blocksmith carousel with BRAGBook-specific selectors
  */
+
+
 class Carousel {
   constructor(options) {
     this.wrappers = {};
@@ -75,7 +78,7 @@ class Carousel {
           // If we're at the end, go back to start
           scroll.scrollTo({
             left: 0,
-            behavior: 'smooth'
+            behavior: (0,_utilities_js__WEBPACK_IMPORTED_MODULE_0__.scrollBehavior)()
           });
         } else {
           // Otherwise, move to next slide
@@ -85,7 +88,7 @@ class Carousel {
           const slideWidth = itemWidth + object.columnGap;
           scroll.scrollTo({
             left: scroll.scrollLeft + slideWidth,
-            behavior: 'smooth'
+            behavior: (0,_utilities_js__WEBPACK_IMPORTED_MODULE_0__.scrollBehavior)()
           });
         }
       }
@@ -98,7 +101,7 @@ class Carousel {
     }
   };
   setupAutoplay = object => {
-    if (!object.autoplay) return;
+    if (!object.autoplay || (0,_utilities_js__WEBPACK_IMPORTED_MODULE_0__.prefersReducedMotion)()) return;
 
     // Start autoplay
     this.startAutoplay(object);
@@ -495,7 +498,7 @@ class Carousel {
     try {
       element.scrollTo({
         left: targetScroll,
-        behavior: 'smooth'
+        behavior: (0,_utilities_js__WEBPACK_IMPORTED_MODULE_0__.scrollBehavior)()
       });
     } catch (e) {
       // Fallback for older browsers
@@ -2263,13 +2266,13 @@ window.loadCaseDetailsWithName = function (caseId, procedureId, procedureSlug, p
       const wrapper = document.querySelector('.brag-book-gallery-wrapper');
       if (wrapper) {
         wrapper.scrollIntoView({
-          behavior: 'smooth',
+          behavior: (0,_utilities_js__WEBPACK_IMPORTED_MODULE_2__.scrollBehavior)(),
           block: 'start'
         });
       } else {
         // Fallback to scrolling to gallery content
         galleryContent.scrollIntoView({
-          behavior: 'smooth',
+          behavior: (0,_utilities_js__WEBPACK_IMPORTED_MODULE_2__.scrollBehavior)(),
           block: 'start'
         });
       }
@@ -3569,12 +3572,10 @@ class BRAGbookGalleryApp {
       const isFavorited = caseIds.some(id => favorites.includes(String(id)) || favorites.includes(id) || favorites.includes(`case-${id}`));
       if (isFavorited) {
         // Mark as favorited
-        button.dataset.favorited = 'true';
-        button.setAttribute('aria-label', 'Remove from favorites');
+        (0,_utilities_js__WEBPACK_IMPORTED_MODULE_2__.setFavorited)(button, true);
       } else {
         // Ensure it's marked as not favorited
-        button.dataset.favorited = 'false';
-        button.setAttribute('aria-label', 'Add to favorites');
+        (0,_utilities_js__WEBPACK_IMPORTED_MODULE_2__.setFavorited)(button, false);
       }
     });
   }
@@ -4002,7 +4003,7 @@ class BRAGbookGalleryApp {
     // Scroll to top to show loading state
     window.scrollTo({
       top: 0,
-      behavior: 'smooth'
+      behavior: (0,_utilities_js__WEBPACK_IMPORTED_MODULE_2__.scrollBehavior)()
     });
     try {
       // Check for config
@@ -4023,12 +4024,12 @@ class BRAGbookGalleryApp {
           const wrapper = document.querySelector('.brag-book-gallery-wrapper');
           if (wrapper) {
             wrapper.scrollIntoView({
-              behavior: 'smooth',
+              behavior: (0,_utilities_js__WEBPACK_IMPORTED_MODULE_2__.scrollBehavior)(),
               block: 'start'
             });
           } else {
             galleryContent.scrollIntoView({
-              behavior: 'smooth',
+              behavior: (0,_utilities_js__WEBPACK_IMPORTED_MODULE_2__.scrollBehavior)(),
               block: 'start'
             });
           }
@@ -4138,13 +4139,13 @@ class BRAGbookGalleryApp {
         const wrapper = document.querySelector('.brag-book-gallery-wrapper');
         if (wrapper) {
           wrapper.scrollIntoView({
-            behavior: 'smooth',
+            behavior: (0,_utilities_js__WEBPACK_IMPORTED_MODULE_2__.scrollBehavior)(),
             block: 'start'
           });
         } else {
           // Fallback to scrolling to gallery content
           galleryContent.scrollIntoView({
-            behavior: 'smooth',
+            behavior: (0,_utilities_js__WEBPACK_IMPORTED_MODULE_2__.scrollBehavior)(),
             block: 'start'
           });
         }
@@ -4449,7 +4450,7 @@ class BRAGbookGalleryApp {
 
     // Scroll to top of content
     galleryContent.scrollIntoView({
-      behavior: 'smooth',
+      behavior: (0,_utilities_js__WEBPACK_IMPORTED_MODULE_2__.scrollBehavior)(),
       block: 'start'
     });
   }
@@ -4583,7 +4584,7 @@ class BRAGbookGalleryApp {
       const scrollAmount = firstThumb.offsetWidth + 8; // width + gap
       track.scrollBy({
         left: direction === 'next' ? scrollAmount : -scrollAmount,
-        behavior: 'smooth'
+        behavior: (0,_utilities_js__WEBPACK_IMPORTED_MODULE_2__.scrollBehavior)()
       });
     };
     if (prevBtn) {
@@ -4654,7 +4655,7 @@ class BRAGbookGalleryApp {
           if (currentMetrics) {
             track.scrollTo({
               left: i * currentMetrics.pageWidth,
-              behavior: 'smooth'
+              behavior: (0,_utilities_js__WEBPACK_IMPORTED_MODULE_2__.scrollBehavior)()
             });
           }
         });
@@ -5539,7 +5540,7 @@ class BRAGbookGalleryApp {
         // The FavoritesManager already has event delegation, so we just need to ensure proper state
         const itemId = button.dataset.itemId;
         const isFavorited = this.components.favoritesManager.getFavorites().has(itemId);
-        button.dataset.favorited = isFavorited.toString();
+        (0,_utilities_js__WEBPACK_IMPORTED_MODULE_2__.setFavorited)(button, isFavorited);
       });
     }
   }
@@ -5594,7 +5595,7 @@ class BRAGbookGalleryApp {
       const slideIndex = isNaN(step) ? parseInt(control.dataset.slideIndex, 10) : this.currentCaseCarouselIndex(carousel) + step;
       if (isNaN(slideIndex) || slideIndex < 0 || slideIndex >= pictures.length) return;
       pictures[slideIndex].scrollIntoView({
-        behavior: 'smooth',
+        behavior: (0,_utilities_js__WEBPACK_IMPORTED_MODULE_2__.scrollBehavior)(),
         block: 'nearest',
         inline: 'start'
       });
@@ -6523,7 +6524,7 @@ class BRAGbookGalleryApp {
 
     // Favorite button
     html += '<div class="brag-book-gallery-item-actions">';
-    html += `<button class="brag-book-gallery-favorite-button" data-favorited="true" data-item-id="${escapedItemId}" aria-label="Remove from favorites">`;
+    html += `<button class="brag-book-gallery-favorite-button" data-favorited="true" aria-pressed="true" data-item-id="${escapedItemId}" aria-label="Favorite">`;
     html += '<svg fill="rgba(255, 255, 255, 0.5)" stroke="white" stroke-width="2" viewBox="0 0 24 24">';
     html += '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>';
     html += '</svg>';
@@ -6878,6 +6879,7 @@ class BRAGbookGalleryApp {
 				<div class="brag-book-gallery-item-actions">
 					<button class="brag-book-gallery-favorite-button"
 							data-favorited="true"
+							aria-pressed="true"
 							data-item-id="${caseId}">
 						<svg fill="red" stroke="red" stroke-width="2" viewBox="0 0 24 24">
 							<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
@@ -7123,7 +7125,10 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   NudityWarningManager: function() { return /* binding */ NudityWarningManager; },
 /* harmony export */   PhoneFormatter: function() { return /* binding */ PhoneFormatter; },
-/* harmony export */   escapeHtml: function() { return /* binding */ escapeHtml; }
+/* harmony export */   escapeHtml: function() { return /* binding */ escapeHtml; },
+/* harmony export */   prefersReducedMotion: function() { return /* binding */ prefersReducedMotion; },
+/* harmony export */   scrollBehavior: function() { return /* binding */ scrollBehavior; },
+/* harmony export */   setFavorited: function() { return /* binding */ setFavorited; }
 /* harmony export */ });
 /**
  * Nudity Warning Manager
@@ -7303,6 +7308,27 @@ function escapeHtml(value) {
   }
   return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
 }
+
+/**
+ * Set a favorite button's saved state.
+ *
+ * data-favorited drives the styling; aria-pressed tells assistive technology.
+ * Case cards carry data-favorited too, and aria-pressed is only valid on a button.
+ *
+ * @param {HTMLElement} element Favorite button or case card.
+ * @param {boolean}     isSaved Whether the case is in the favorites.
+ */
+function setFavorited(element, isSaved) {
+  element.dataset.favorited = String(isSaved);
+  if (element.tagName === 'BUTTON') {
+    element.setAttribute('aria-pressed', String(isSaved));
+  }
+}
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// An explicit scroll behavior overrides the CSS reduced-motion rule, so scroll
+// calls ask here instead of passing 'smooth'.
+const scrollBehavior = () => prefersReducedMotion() ? 'auto' : 'smooth';
 
 
 /***/ }),

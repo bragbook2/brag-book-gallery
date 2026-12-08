@@ -66,8 +66,8 @@
 	}
 
 	&-close {
-		width: var(--wp--custom--brag-book-gallery--spacer--4xl,32px);
-		height: var(--wp--custom--brag-book-gallery--spacer--4xl,32px);
+		width: var(--wp--custom--brag-book-gallery--spacer--7xl,44px);
+		height: var(--wp--custom--brag-book-gallery--spacer--7xl,44px);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -87,10 +87,6 @@
 
 		&:hover {
 			background: var(--wp--custom--brag-book-gallery--color--light-gray)
-		}
-
-		&:focus {
-			outline: none
 		}
 	}
 }

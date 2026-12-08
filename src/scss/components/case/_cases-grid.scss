@@ -351,10 +351,6 @@
 	&:active {
 		background-color: var(--wp--custom--brag-book-gallery--color--lightest-gray);
 	}
-
-	&:focus {
-		outline: 0 none;
-	}
 }
 
 .brag-book-gallery-category-name {
@@ -411,10 +407,6 @@
 		flex-shrink: 0;
 		width: 16px;
 		height: 16px;
-	}
-
-	&:focus {
-		outline: 0 none;
 	}
 }
 

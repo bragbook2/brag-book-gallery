@@ -1,4 +1,5 @@
 import Dialog from './dialog.js';
+import { setFavorited } from './utilities.js';
 
 /**
  * Favorites Manager
@@ -185,14 +186,14 @@ class FavoritesManager {
 	addFavorite(itemId, button) {
 		// Update the clicked button
 		if (button) {
-			button.dataset.favorited = 'true';
+			setFavorited(button, true);
 		}
 
 		// Also update any other buttons for the same item
 		const allButtons = document.querySelectorAll(`[data-item-id="${itemId}"], [data-case-id="${itemId}"]`);
 		allButtons.forEach(btn => {
 			if (btn.dataset.favorited !== undefined) {
-				btn.dataset.favorited = 'true';
+				setFavorited(btn, true);
 			}
 		});
 
@@ -224,15 +225,15 @@ class FavoritesManager {
 		if (!button) {
 			const buttons = document.querySelectorAll(`[data-item-id="${itemId}"][data-favorited="true"], [data-case-id="${itemId}"][data-favorited="true"]`);
 			buttons.forEach(btn => {
-				btn.dataset.favorited = 'false';
+				setFavorited(btn, false);
 			});
 		} else {
 			// Update the specific button and find related buttons
-			button.dataset.favorited = 'false';
+			setFavorited(button, false);
 			const otherButtons = document.querySelectorAll(`[data-item-id="${itemId}"], [data-case-id="${itemId}"]`);
 			otherButtons.forEach(btn => {
 				if (btn !== button && btn.dataset.favorited !== undefined) {
-					btn.dataset.favorited = 'false';
+					setFavorited(btn, false);
 				}
 			});
 		}
@@ -386,7 +387,7 @@ class FavoritesManager {
 		);
 		buttons.forEach(btn => {
 			if (btn.dataset.favorited !== undefined) {
-				btn.dataset.favorited = 'true';
+				setFavorited(btn, true);
 			}
 		});
 
@@ -450,7 +451,7 @@ class FavoritesManager {
 		// Update button states
 		const buttons = document.querySelectorAll(`[data-item-id="${itemId}"][data-favorited="true"]`);
 		buttons.forEach(btn => {
-			btn.dataset.favorited = 'false';
+			setFavorited(btn, false);
 		});
 
 		// Remove from internal favorites collection
@@ -1139,9 +1140,9 @@ class FavoritesManager {
 
 			// Update button state based on whether item is favorited
 			if (itemId && this.favorites.has(itemId)) {
-				button.dataset.favorited = 'true';
+				setFavorited(button, true);
 			} else if (itemId) {
-				button.dataset.favorited = 'false';
+				setFavorited(button, false);
 			}
 		});
 	}
@@ -1162,7 +1163,7 @@ class FavoritesManager {
 					const buttons = document.querySelectorAll(`[data-item-id="${itemId}"], [data-case-id="${itemId}"]`);
 					buttons.forEach(button => {
 						if (button.dataset.favorited !== undefined) {
-							button.dataset.favorited = 'true';
+							setFavorited(button, true);
 						}
 					});
 				});

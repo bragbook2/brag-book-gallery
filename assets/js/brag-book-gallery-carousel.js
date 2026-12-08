@@ -9,10 +9,13 @@
 /***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _utilities_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./utilities.js */ "./src/js/modules/utilities.js");
 /**
  * Carousel Component for BRAGBook Gallery
  * Adapted from Blocksmith carousel with BRAGBook-specific selectors
  */
+
+
 class Carousel {
   constructor(options) {
     this.wrappers = {};
@@ -75,7 +78,7 @@ class Carousel {
           // If we're at the end, go back to start
           scroll.scrollTo({
             left: 0,
-            behavior: 'smooth'
+            behavior: (0,_utilities_js__WEBPACK_IMPORTED_MODULE_0__.scrollBehavior)()
           });
         } else {
           // Otherwise, move to next slide
@@ -85,7 +88,7 @@ class Carousel {
           const slideWidth = itemWidth + object.columnGap;
           scroll.scrollTo({
             left: scroll.scrollLeft + slideWidth,
-            behavior: 'smooth'
+            behavior: (0,_utilities_js__WEBPACK_IMPORTED_MODULE_0__.scrollBehavior)()
           });
         }
       }
@@ -98,7 +101,7 @@ class Carousel {
     }
   };
   setupAutoplay = object => {
-    if (!object.autoplay) return;
+    if (!object.autoplay || (0,_utilities_js__WEBPACK_IMPORTED_MODULE_0__.prefersReducedMotion)()) return;
 
     // Start autoplay
     this.startAutoplay(object);
@@ -495,7 +498,7 @@ class Carousel {
     try {
       element.scrollTo({
         left: targetScroll,
-        behavior: 'smooth'
+        behavior: (0,_utilities_js__WEBPACK_IMPORTED_MODULE_0__.scrollBehavior)()
       });
     } catch (e) {
       // Fallback for older browsers
@@ -631,7 +634,10 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   NudityWarningManager: function() { return /* binding */ NudityWarningManager; },
 /* harmony export */   PhoneFormatter: function() { return /* binding */ PhoneFormatter; },
-/* harmony export */   escapeHtml: function() { return /* binding */ escapeHtml; }
+/* harmony export */   escapeHtml: function() { return /* binding */ escapeHtml; },
+/* harmony export */   prefersReducedMotion: function() { return /* binding */ prefersReducedMotion; },
+/* harmony export */   scrollBehavior: function() { return /* binding */ scrollBehavior; },
+/* harmony export */   setFavorited: function() { return /* binding */ setFavorited; }
 /* harmony export */ });
 /**
  * Nudity Warning Manager
@@ -811,6 +817,27 @@ function escapeHtml(value) {
   }
   return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
 }
+
+/**
+ * Set a favorite button's saved state.
+ *
+ * data-favorited drives the styling; aria-pressed tells assistive technology.
+ * Case cards carry data-favorited too, and aria-pressed is only valid on a button.
+ *
+ * @param {HTMLElement} element Favorite button or case card.
+ * @param {boolean}     isSaved Whether the case is in the favorites.
+ */
+function setFavorited(element, isSaved) {
+  element.dataset.favorited = String(isSaved);
+  if (element.tagName === 'BUTTON') {
+    element.setAttribute('aria-pressed', String(isSaved));
+  }
+}
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// An explicit scroll behavior overrides the CSS reduced-motion rule, so scroll
+// calls ask here instead of passing 'smooth'.
+const scrollBehavior = () => prefersReducedMotion() ? 'auto' : 'smooth';
 
 
 /***/ })
