@@ -160,11 +160,20 @@ class Sidebar_Handler {
 		$show_counts = 'true' === $atts['show_counts'];
 		$hide_empty  = 'true' === $atts['hide_empty'];
 
+		// Pages reached from a provider carry ?provider={slug}, so the menu keeps that provider.
+		$provider_term_id = absint( $atts['provider'] );
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation context.
+		if ( 0 === $provider_term_id && ! empty( $_GET['provider'] ) ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$provider_term    = get_term_by( 'slug', sanitize_title( wp_unslash( $_GET['provider'] ) ), Taxonomies::TAXONOMY_PROVIDERS );
+			$provider_term_id = $provider_term instanceof \WP_Term ? $provider_term->term_id : 0;
+		}
+
 		// Generate sidebar HTML directly
 		$output = $this->generate_sidebar_html(
 			$show_counts,
 			$hide_empty,
-			absint( $atts['provider'] )
+			$provider_term_id
 		);
 
 		// Clean up whitespace but maintain formatting (wpautop prevention handled by block filter)

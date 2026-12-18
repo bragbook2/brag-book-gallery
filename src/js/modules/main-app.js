@@ -795,6 +795,7 @@ class BRAGbookGalleryApp {
 			if (caseLink) {
 				const caseCard = caseLink.closest('.brag-book-gallery-case-card');
 				this.storeProcedureReferrerFromCard(caseCard);
+				window.bragBookGalleryCarryProvider?.(caseLink);
 
 				return;
 			}
@@ -805,6 +806,7 @@ class BRAGbookGalleryApp {
 				const caseLinkInCard = caseCard.querySelector(CASE_LINK_SELECTOR);
 				if (caseLinkInCard && caseLinkInCard.href) {
 					this.storeProcedureReferrerFromCard(caseCard);
+					window.bragBookGalleryCarryProvider?.(caseLinkInCard);
 					window.location.href = caseLinkInCard.href;
 				}
 			}
@@ -813,6 +815,7 @@ class BRAGbookGalleryApp {
 			// But exclude summary elements which also use .brag-book-gallery-nav-button
 			const navButton = e.target.closest('.brag-book-gallery-nav-button');
 			if (navButton && !navButton.closest('summary')) {
+				window.bragBookGalleryCarryProvider?.(navButton.closest('a'));
 				// Allow normal navigation to server-rendered case pages
 				return;
 			}

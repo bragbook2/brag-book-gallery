@@ -93,6 +93,10 @@ Uninstalling the plugin removes all plugin settings, custom database tables, tra
 
 == Changelog ==
 
+= Unreleased =
+* Fixed: After you come from a provider page, the menu, case links and next/previous links keep that provider.
+* Changed: The procedure archive template no longer prints its own page heading.
+
 = 4.9.7 =
 * Stable release of 4.9.7. It includes everything in 4.9.7-beta1 to beta3 below, and these changes:
 * Changed: Case pages are titled "{procedure} Before & After" and the case number, in the heading and the browser tab.

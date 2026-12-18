@@ -107,6 +107,21 @@ namespace {
 	function __( $value ) {
 		return $value;
 	}
+	function shortcode_atts( $pairs, $atts ) {
+		return array_merge( $pairs, (array) $atts );
+	}
+	function absint( $value ) {
+		return abs( (int) $value );
+	}
+	function wp_unslash( $value ) {
+		return $value;
+	}
+	function sanitize_title( $value ) {
+		return strtolower( preg_replace( '/[^A-Za-z0-9-]/', '', (string) $value ) );
+	}
+	function get_term_by( $field, $value, $taxonomy ) {
+		return 'dr-jane-smith' === $value ? new WP_Term( 50, 'Dr Jane Smith' ) : false;
+	}
 
 	require_once dirname( __DIR__, 2 ) . '/includes/shortcodes/class-sidebar-handler.php';
 
@@ -125,6 +140,14 @@ namespace {
 	assert( str_contains( $provider, 'href="https://example.test/tummy-tuck?provider=dr-jane-smith"' ), 'provider menu link does not carry the provider' );
 	assert( ! str_contains( $all, '?provider=' ), 'gallery menu links carry a provider' );
 	assert( ! str_contains( $provider, 'data-category="face"' ), 'provider menu shows the empty Face category' );
+
+	// A procedure or case page reached from a provider keeps that provider through ?provider=.
+	$_GET['provider'] = 'dr-jane-smith';
+	assert( $sidebar->render_sidebar_shortcode( [] ) === trim( $provider ), '?provider= does not keep the provider menu' );
+	$_GET['provider'] = 'no-such-doctor';
+	$unknown = $sidebar->render_sidebar_shortcode( [] );
+	assert( str_contains( $unknown, 'data-procedure-slug="liposuction"' ) && ! str_contains( $unknown, '?provider=' ), 'unknown ?provider= changed the menu' );
+	unset( $_GET['provider'] );
 
 	echo "OK\n";
 }
