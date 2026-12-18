@@ -4,7 +4,7 @@ Tags: gallery, before-after, medical, cosmetic, procedures
 Requires at least: 6.8
 Tested up to: 6.9
 Requires PHP: 8.2
-Stable tag: 4.9.7
+Stable tag: 4.9.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -93,7 +93,7 @@ Uninstalling the plugin removes all plugin settings, custom database tables, tra
 
 == Changelog ==
 
-= Unreleased =
+= 4.9.8 =
 * Fixed: After you come from a provider page, the menu, case links and next/previous links keep that provider.
 * Changed: The procedure archive template no longer prints its own page heading.
 
