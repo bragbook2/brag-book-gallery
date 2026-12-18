@@ -79,6 +79,15 @@ function getActiveProviderContext() {
 		return { slug: dropdownSlug, id: (activeOption && activeOption.dataset.providerId) || '' };
 	}
 
+	// A page reached from a provider (?provider={slug}) keeps it, unless a
+	// provider dropdown is on the page: then its choice, "All" included, wins.
+	if (!document.querySelector('.brag-book-gallery-provider-filter:not([data-filter-mode="procedure"])')) {
+		const urlSlug = new URLSearchParams(window.location.search).get('provider');
+		if (urlSlug) {
+			return { slug: urlSlug, id: '' };
+		}
+	}
+
 	// Server-rendered provider grid: the wrapper carries the provider API id.
 	const proceduresWrapper = document.querySelector('.brag-book-gallery-procedures-wrapper');
 	const wrapperId = proceduresWrapper ? (proceduresWrapper.dataset.providerId || '') : '';
@@ -130,6 +139,21 @@ window.bragBookGalleryProviderArchiveSlug = getProviderArchiveSlug;
 // Exposed so those handlers can also see a provider that comes from a filter or
 // a provider-scoped grid rather than an archive.
 window.bragBookGalleryActiveProviderContext = getActiveProviderContext;
+
+/**
+ * Add the active provider to a gallery link, so the next page keeps it.
+ *
+ * @param {HTMLAnchorElement} link Case or next/previous link.
+ */
+window.bragBookGalleryCarryProvider = function(link) {
+	const slug = getActiveProviderContext().slug;
+	if (!link || !link.href || !slug) {
+		return;
+	}
+	const url = new URL(link.href, window.location.href);
+	url.searchParams.set('provider', slug);
+	link.href = url.toString();
+};
 
 /**
  * Get the stored procedure referrer

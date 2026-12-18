@@ -1,5 +1,11 @@
 === BRAGBook Gallery Changelog ===
 
+= Unreleased =
+
+* Fixed: `Sidebar_Handler::render_sidebar_shortcode()` falls back to `$_GET['provider']` (sanitized slug, `get_term_by()`) when the `provider` attribute is 0, so procedure and case pages reached from a provider keep the provider menu.
+* Fixed: `getActiveProviderContext()` reads `?provider=` when no provider dropdown is on the page. New `window.bragBookGalleryCarryProvider()` adds it to case card and next/previous links on click (`main-app.js` `initializeCaseLinks()`).
+* Changed: `templates/taxonomy-brag_book_procedures.php` drops the `page-header` / `page-title` block; the term description stays.
+
 = 4.9.7 (2026-12-08) =
 
 Stable release of the 4.9.7 line. Includes 4.9.7-beta1 to beta3 below.

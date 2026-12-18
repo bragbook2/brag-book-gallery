@@ -4,6 +4,20 @@ All notable changes to the BRAGBook Gallery plugin will be documented in this fi
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **Provider kept across pages**: after you come from a provider page, the
+  procedure menu, case links and next/previous links keep that provider
+  (`?provider={slug}`). Before, a case page showed the full menu and its links
+  lost the provider. Choosing "All Providers" stops it.
+
+### Changed
+
+- **Procedure archive template**: `taxonomy-brag_book_procedures.php` no longer
+  prints its own page heading. The term description still shows.
+
 ## [4.9.7] - 2026-12-08 (Stable Release)
 
 Stable release of the 4.9.7 line. It includes the 4.9.7-beta1 to beta3
