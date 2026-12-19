@@ -93,6 +93,9 @@ Uninstalling the plugin removes all plugin settings, custom database tables, tra
 
 == Changelog ==
 
+= Unreleased =
+* Fixed: Choosing "All Providers" or another provider after coming from a provider page now updates the procedure menu too.
+
 = 4.9.8 =
 * Fixed: After you come from a provider page, the menu, case links and next/previous links keep that provider.
 * Changed: The procedure archive template no longer prints its own page heading.

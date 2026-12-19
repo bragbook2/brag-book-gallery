@@ -1,5 +1,9 @@
 === BRAGBook Gallery Changelog ===
 
+= Unreleased =
+
+* Fixed: `provider-filter.js` adds `reloadForProvider()`. When the URL has `?provider=` and the provider dropdown (option or Reset) picks a different provider or All Providers, the page reloads with the new `?provider=` (or without it), so `Sidebar_Handler` renders the matching menu. Pages without `?provider=` keep the AJAX filter.
+
 = 4.9.8 (2026-12-18) =
 
 * Fixed: `Sidebar_Handler::render_sidebar_shortcode()` falls back to `$_GET['provider']` (sanitized slug, `get_term_by()`) when the `provider` attribute is 0, so procedure and case pages reached from a provider keep the provider menu.

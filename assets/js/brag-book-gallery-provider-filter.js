@@ -367,6 +367,9 @@ __webpack_require__.r(__webpack_exports__);
         }
         const slug = option.getAttribute('data-provider-slug') || '';
         closeDetails(root);
+        if (!isProcedureMode && reloadForProvider(slug)) {
+          return;
+        }
         if (slug === '') {
           resetFilter(state, ui);
           return;
@@ -383,6 +386,9 @@ __webpack_require__.r(__webpack_exports__);
           return;
         }
         closeDetails(root);
+        if (!isProcedureMode && reloadForProvider('')) {
+          return;
+        }
         resetFilter(state, ui);
       });
     }
@@ -412,6 +418,30 @@ __webpack_require__.r(__webpack_exports__);
     if (preselected) {
       preselected.click();
     }
+  }
+
+  /**
+   * Reload with the new provider when the page came with ?provider=.
+   *
+   * The server draws the procedure menu for the ?provider= provider, so only
+   * a reload can show the menu that matches a different choice.
+   *
+   * @param {string} slug Chosen provider slug, or '' for All Providers.
+   * @returns {boolean} True when the page is reloading.
+   */
+  function reloadForProvider(slug) {
+    const url = new URL(window.location.href);
+    const current = url.searchParams.get('provider');
+    if (!current || current === slug) {
+      return false;
+    }
+    if (slug) {
+      url.searchParams.set('provider', slug);
+    } else {
+      url.searchParams.delete('provider');
+    }
+    window.location.assign(url.toString());
+    return true;
   }
 
   /**
