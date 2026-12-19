@@ -4,6 +4,15 @@ All notable changes to the BRAGBook Gallery plugin will be documented in this fi
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **All Providers on a provider link**: on a page opened with
+  `?provider={slug}`, choosing "All Providers", Reset or another provider now
+  reloads the page with that choice. Before, the procedure menu stayed on the
+  old provider.
+
 ## [4.9.8] - 2026-12-18
 
 ### Fixed
