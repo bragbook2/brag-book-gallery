@@ -281,6 +281,29 @@ final class Asset_Manager {
 	}
 
 	/**
+	 * Send a fresh gallery nonce with the reply that rejects an expired one.
+	 *
+	 * Page caches can serve a page for longer than its nonce lives, so the
+	 * script repeats the request with this value (fetchWithFreshNonce() in
+	 * utilities.js). Every public handler checks this action, last if it checks
+	 * several, so the header always means the request was rejected.
+	 *
+	 * @since 4.9.9
+	 *
+	 * @param string     $nonce  The rejected nonce.
+	 * @param string|int $action The nonce action.
+	 *
+	 * @return void
+	 */
+	public static function send_fresh_nonce( $nonce, $action ): void {
+		if ( 'brag_book_gallery_nonce' !== $action || ! wp_doing_ajax() || headers_sent() ) {
+			return;
+		}
+
+		header( 'X-BRAGBook-Nonce: ' . wp_create_nonce( 'brag_book_gallery_nonce' ) );
+	}
+
+	/**
 	 * Localize carousel script with validated configuration data
 	 *
 	 * Provides carousel JavaScript with comprehensive configuration including

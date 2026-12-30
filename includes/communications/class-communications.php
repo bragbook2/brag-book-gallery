@@ -153,7 +153,7 @@ class Communications {
 	 * @since 3.0.0
 	 * @var array<string>
 	 */
-	private const REQUIRED_FIELDS = [ 'name', 'email', 'phone', 'description' ];
+	private const REQUIRED_FIELDS = [ 'name', 'email', 'description' ];
 
 	/**
 	 * Valid HTTP response codes for API success
@@ -198,7 +198,6 @@ class Communications {
 		'/(?:https?:\/\/|www\.)[^\s]+/i', // URLs
 		'/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/mi', // Scripts
 		'/\b(?:viagra|cialis|casino|lottery)\b/i', // Common spam words
-		'/[^\x00-\x7F]/', // Non-ASCII characters (basic check)
 	];
 
 	/**
@@ -252,102 +251,6 @@ class Communications {
 
 		// Get consultation details AJAX handler (admin only).
 		add_action( 'wp_ajax_consultation-get-details', [ $this, 'handle_get_details' ] );
-	}
-
-	/**
-	 * Send form data to API and create post
-	 *
-	 * Sends communications data to external API and creates a local post
-	 * record if the API submission is successful. Uses wp_remote_post
-	 * for safe HTTP requests per VIP standards.
-	 *
-	 * @since 3.0.0
-	 *
-	 * @param array  $data        Form data to send.
-	 * @param string $url         API endpoint URL.
-	 * @param string $name        Customer name.
-	 * @param string $description Communications description.
-	 * @param string $email       Customer email.
-	 * @param string $phone       Customer phone number.
-	 *
-	 * @return void Outputs JSON response and exits.
-	 */
-	private function send_form_data_and_create_post(
-		array $data,
-		string $url,
-		string $name,
-		string $description,
-		string $email,
-		string $phone
-	): void {
-		// Encode data as JSON.
-		$json_data = wp_json_encode( $data );
-
-		if ( false === $json_data ) {
-			wp_send_json_error(
-				esc_html__( 'Failed to encode form data.', 'brag-book-gallery' )
-			);
-			return;
-		}
-
-		// Make API request using wp_remote_post (VIP approved).
-		$response = wp_remote_post(
-			$url,
-			[
-				'body'    => $json_data,
-				'headers' => [
-					'Content-Type'   => 'application/json',
-					'Content-Length' => (string) strlen( $json_data ),
-				],
-				'timeout' => 30,
-			]
-		);
-
-		// Handle WP_Error responses.
-		if ( is_wp_error( $response ) ) {
-			wp_send_json_error(
-				sprintf(
-					/* translators: %s: Error message from API */
-					esc_html__( 'API Error: %s', 'brag-book-gallery' ),
-					esc_html( $response->get_error_message() )
-				)
-			);
-			return;
-		}
-
-		// Parse API response.
-		$body          = wp_remote_retrieve_body( $response );
-		$response_data = json_decode( $body, true );
-
-		// Validate JSON parsing.
-		if ( json_last_error() !== JSON_ERROR_NONE ) {
-			wp_send_json_error(
-				esc_html__( 'Invalid API response format.', 'brag-book-gallery' )
-			);
-			return;
-		}
-
-		// Check for successful API response.
-		if ( isset( $response_data['success'] ) && true === $response_data['success'] ) {
-			// Create local post record.
-			$post_id = $this->create_consultation_post( $name, $description, $email, $phone );
-
-			if ( $post_id ) {
-				// Caching disabled
-
-				wp_send_json_success(
-					esc_html__( 'Thank you for your communications request!', 'brag-book-gallery' )
-				);
-			} else {
-				wp_send_json_error(
-					esc_html__( 'Failed to save communications locally.', 'brag-book-gallery' )
-				);
-			}
-		} else {
-			wp_send_json_error(
-				esc_html__( 'Communications submission was not successful.', 'brag-book-gallery' )
-			);
-		}
 	}
 
 	/**
@@ -812,7 +715,6 @@ class Communications {
 		// Try multiple nonce types for compatibility.
 		$nonce_types = [
 			'consultation_form_nonce',
-			'communications_form_nonce',
 			'brag_book_gallery_nonce',
 		];
 
@@ -2107,29 +2009,5 @@ class Communications {
 
 		// Return string value or empty string
 		return (string) $page_slug;
-	}
-
-	/**
-	 * Register admin menu page
-	 *
-	 * Adds communications entries page to WordPress admin menu.
-	 * Note: This is now handled by Settings Manager class.
-	 *
-	 * @since 3.0.0
-	 * @deprecated 3.0.0 Use Settings Manager class instead.
-	 *
-	 * @return void
-	 */
-	public function register_admin_menu(): void {
-		// This method is kept for backwards compatibility.
-		// Menu registration is now handled by Settings Manager.
-		add_submenu_page(
-			'brag-book-gallery-settings',
-			esc_html__( 'Communications', 'brag-book-gallery' ),
-			esc_html__( 'Communications', 'brag-book-gallery' ),
-			'manage_options',
-			'brag-book-gallery-communications',
-			[ $this, 'display_form_entries' ]
-		);
 	}
 }

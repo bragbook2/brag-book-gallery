@@ -1,4 +1,4 @@
-import { escapeHtml } from './modules/utilities.js';
+import { escapeHtml, fetchWithFreshNonce } from './modules/utilities.js';
 
 /**
  * Location Search
@@ -323,10 +323,10 @@ import { escapeHtml } from './modules/utilities.js';
 			body.set('procedure', ctx.procedure);
 		}
 
-		fetch(config.ajaxUrl, {
+		fetchWithFreshNonce(config.ajaxUrl, {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
-			body: body.toString(),
+			body,
 		})
 			.then((response) => response.json())
 			.then((payload) => {

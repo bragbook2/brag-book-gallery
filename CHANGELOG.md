@@ -4,7 +4,7 @@ All notable changes to the BRAGBook Gallery plugin will be documented in this fi
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [4.9.9-beta1] - 2026-12-30 (Beta Release)
 
 ### Fixed
 
@@ -12,6 +12,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `?provider={slug}`, choosing "All Providers", Reset or another provider now
   reloads the page with that choice. Before, the procedure menu stayed on the
   old provider.
+- **Forms and favorites on cached pages**: consultation requests, favorites,
+  Load More, filters, location search and view tracking now work when a page
+  cache serves an old page. Before, they failed with "Security verification
+  failed" once the page's security token expired.
+- **Consultation requests refused by mistake**: the form accepts an empty phone
+  number, which it already showed as optional, and messages or names with curly
+  apostrophes, accents or emoji.
 
 ## [4.9.8] - 2026-12-18
 

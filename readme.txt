@@ -93,8 +93,10 @@ Uninstalling the plugin removes all plugin settings, custom database tables, tra
 
 == Changelog ==
 
-= Unreleased =
+= 4.9.9-beta1 =
 * Fixed: Choosing "All Providers" or another provider after coming from a provider page now updates the procedure menu too.
+* Fixed: Consultation forms, favorites, Load More and filters work on pages served from a cache.
+* Fixed: The consultation form accepts an empty phone number, curly apostrophes, accents and emoji.
 
 = 4.9.8 =
 * Fixed: After you come from a provider page, the menu, case links and next/previous links keep that provider.

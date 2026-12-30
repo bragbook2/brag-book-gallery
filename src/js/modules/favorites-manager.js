@@ -1,5 +1,5 @@
 import Dialog from './dialog.js';
-import { setFavorited } from './utilities.js';
+import { setFavorited, fetchWithFreshNonce } from './utilities.js';
 
 /**
  * Favorites Manager
@@ -277,7 +277,7 @@ class FavoritesManager {
 		formData.append('email', this.userInfo.email || '');
 
 		// Submit via WordPress AJAX (API tokens handled securely on server)
-		fetch(window.bragBookGalleryConfig?.ajaxUrl || '/wp-admin/admin-ajax.php', {
+		fetchWithFreshNonce(window.bragBookGalleryConfig?.ajaxUrl || '/wp-admin/admin-ajax.php', {
 			method: 'POST',
 			body: formData
 		})
@@ -413,7 +413,7 @@ class FavoritesManager {
 		formData.append('name', this.userInfo.name || '');
 
 		// Submit via WordPress AJAX (API tokens handled securely on server)
-		fetch(window.bragBookGalleryConfig?.ajaxUrl || '/wp-admin/admin-ajax.php', {
+		fetchWithFreshNonce(window.bragBookGalleryConfig?.ajaxUrl || '/wp-admin/admin-ajax.php', {
 			method: 'POST',
 			body: formData
 		})
@@ -562,7 +562,7 @@ class FavoritesManager {
 		formData.append('name', name);
 
 		// Submit via WordPress AJAX (API tokens handled securely on server)
-		fetch(window.bragBookGalleryConfig?.ajaxUrl || '/wp-admin/admin-ajax.php', {
+		fetchWithFreshNonce(window.bragBookGalleryConfig?.ajaxUrl || '/wp-admin/admin-ajax.php', {
 			method: 'POST',
 			body: formData
 		})
@@ -681,7 +681,7 @@ class FavoritesManager {
 		formData.append('nonce', window.bragBookGalleryConfig?.nonce || '');
 
 		// Submit via AJAX
-		fetch(window.bragBookGalleryConfig?.ajaxUrl || '/wp-admin/admin-ajax.php', {
+		fetchWithFreshNonce(window.bragBookGalleryConfig?.ajaxUrl || '/wp-admin/admin-ajax.php', {
 			method: 'POST',
 			body: formData
 		})
@@ -819,26 +819,6 @@ class FavoritesManager {
 		const existingSuccess = form.querySelector('.brag-book-gallery-form-success');
 		if (existingError) existingError.remove();
 		if (existingSuccess) existingSuccess.remove();
-	}
-
-	/**
-	 * Show error message in form
-	 */
-	showFormError(form, message) {
-		// Clear existing messages
-		this.clearLookupMessages(form);
-
-		// Show error message in form
-		const errorDiv = document.createElement('div');
-		errorDiv.className = 'brag-book-gallery-form-error';
-		errorDiv.textContent = message;
-		form.appendChild(errorDiv);
-
-		// Reset button state if needed
-		const submitButton = form.querySelector('button[type="submit"]');
-		if (submitButton) {
-			submitButton.disabled = false;
-		}
 	}
 
 	/**
@@ -1256,27 +1236,6 @@ class FavoritesManager {
 		}
 
 		return null;
-	}
-
-	/**
-	 * Refresh event listeners for favorite buttons
-	 * Useful after dynamically adding content
-	 */
-	refreshEventListeners() {
-		// Re-scan for favorite buttons and set up event listeners
-		const favoriteButtons = document.querySelectorAll('.brag-book-gallery-favorite-button');
-
-		favoriteButtons.forEach(button => {
-			// Remove existing listeners to avoid duplicates
-			button.removeEventListener('click', this.handleFavoriteClick);
-
-			// Add new listener
-			button.addEventListener('click', (e) => {
-				e.preventDefault();
-				e.stopPropagation();
-				this.toggleFavorite(button);
-			});
-		});
 	}
 }
 

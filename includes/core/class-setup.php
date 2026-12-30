@@ -392,6 +392,9 @@ final class Setup {
 		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 		brag_book_log( 'BRAG book Gallery: View tracking AJAX handlers registered' );
 
+		// Let pages served from a cache recover from an expired nonce.
+		add_action( 'wp_verify_nonce_failed', [ \BRAGBookGallery\Includes\Resources\Asset_Manager::class, 'send_fresh_nonce' ], 10, 2 );
+
 		// Register the location-based gallery search (AJAX + asset enqueue).
 		\BRAGBookGallery\Includes\Extend\Location_Search::register();
 

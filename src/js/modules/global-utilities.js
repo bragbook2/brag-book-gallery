@@ -1,6 +1,6 @@
 import BRAGbookGalleryApp from './main-app.js';
 import Carousel from './carousel.js';
-import { NudityWarningManager, PhoneFormatter, escapeHtml, scrollBehavior } from './utilities.js';
+import { NudityWarningManager, PhoneFormatter, escapeHtml, fetchWithFreshNonce, scrollBehavior } from './utilities.js';
 
 /**
  * Global utility functions for the BRAG book Gallery
@@ -1543,7 +1543,7 @@ function loadMoreCasesViaAjax(button, startPage, procedureIds, procedureName, ha
 	formData.append('current_term_id', currentTermId);
 
 	// Make AJAX request
-	fetch(ajaxUrl, {
+	fetchWithFreshNonce(ajaxUrl, {
 		method: 'POST',
 		body: formData
 	})
@@ -2052,7 +2052,7 @@ async function loadAllCasesForPagination() {
 		formData.append('load_all', '1'); // Signal to load all cases
 		formData.append('has_nudity', activeLink.dataset.nudity === 'true' ? '1' : '0');
 
-		const response = await fetch(ajaxUrl, {
+		const response = await fetchWithFreshNonce(ajaxUrl, {
 			method: 'POST',
 			body: formData
 		});
@@ -2125,7 +2125,7 @@ window.loadMoreCasesFromCache = function(button) {
 	formData.append('current_term_id', currentTermId);
 
 	// Make AJAX request
-	fetch(ajaxUrl, {
+	fetchWithFreshNonce(ajaxUrl, {
 		method: 'POST',
 		body: formData
 	})
