@@ -1,6 +1,6 @@
 === BRAGBook Gallery Changelog ===
 
-= Unreleased =
+= 4.9.9-beta1 (2026-12-30) =
 
 * Fixed: `provider-filter.js` adds `reloadForProvider()`. When the URL has `?provider=` and the provider dropdown (option or Reset) picks a different provider or All Providers, the page reloads with the new `?provider=` (or without it), so `Sidebar_Handler` renders the matching menu. Pages without `?provider=` keep the AJAX filter.
 * Fixed: `Asset_Manager::send_fresh_nonce()` on `wp_verify_nonce_failed` returns a new `brag_book_gallery_nonce` in the `X-BRAGBook-Nonce` header of a rejected AJAX reply. `fetchWithFreshNonce()` in `utilities.js` repeats the request once with it. All public requests that send a nonce use it.
