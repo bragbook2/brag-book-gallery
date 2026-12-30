@@ -1,6 +1,6 @@
 import Dialog from './dialog.js';
 import MobileMenu from './mobile-menu.js';
-import { NudityWarningManager, PhoneFormatter, escapeHtml, setFavorited, scrollBehavior } from './utilities.js';
+import { NudityWarningManager, PhoneFormatter, escapeHtml, setFavorited, fetchWithFreshNonce, scrollBehavior } from './utilities.js';
 import { initGallerySelector } from './gallery-selector.js';
 
 // FilterSystem, FavoritesManager, SearchAutocomplete, and ShareManager are
@@ -616,20 +616,6 @@ class BRAGbookGalleryApp {
 	}
 
 	/**
-	 * Get API endpoint from config
-	 */
-	getApiEndpoint() {
-		const config = window.bragBookGalleryConfig;
-		if (!config) return 'https://app.bragbookgallery.com';
-
-		return config.api_endpoint ||
-			   config.apiEndpoint ||
-			   config.apiBaseUrl ||
-			   (config.api_config && config.api_config.endpoint) ||
-			   'https://app.bragbookgallery.com';
-	}
-
-	/**
 	 * Track page view on load - detects if this is a case or procedure page
 	 * and sends the appropriate view tracking request
 	 *
@@ -718,7 +704,7 @@ class BRAGbookGalleryApp {
 		formData.append('nonce', config.nonce || '');
 		formData.append('procedureId', procedureId);
 
-		fetch(config.ajaxUrl, {
+		fetchWithFreshNonce(config.ajaxUrl, {
 			method: 'POST',
 			body: formData,
 			keepalive: true
@@ -760,7 +746,7 @@ class BRAGbookGalleryApp {
 		formData.append('nonce', config.nonce || '');
 		formData.append('caseProcedureId', procedureCaseId);
 
-		fetch(config.ajaxUrl, {
+		fetchWithFreshNonce(config.ajaxUrl, {
 			method: 'POST',
 			body: formData,
 			keepalive: true
@@ -1016,7 +1002,7 @@ class BRAGbookGalleryApp {
 			}
 
 			// Make AJAX request to load case details
-			const response = await fetch(bragBookGalleryConfig.ajaxUrl, {
+			const response = await fetchWithFreshNonce(bragBookGalleryConfig.ajaxUrl, {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/x-www-form-urlencoded',
@@ -1259,114 +1245,6 @@ class BRAGbookGalleryApp {
 		updateProgress();
 	}
 
-	displayCaseDetails(caseData) {
-		const galleryContent = document.getElementById('gallery-content');
-		if (!galleryContent) return;
-
-		// Build the case details HTML
-		let html = '<div class="brag-book-gallery-case-card-details">';
-
-		// Add back button
-		html += '<button class="brag-book-gallery-back-button" onclick="history.back()">← Back to Gallery</button>';
-
-		// Case header
-		html += '<div class="brag-book-gallery-case-header">';
-		html += `<h2>${caseData.procedureName || 'Case Details'}</h2>`;
-
-		// Case metadata
-		html += '<div class="case-metadata">';
-		if (caseData.caseNumber) {
-			html += `<span class="case-number">Case #${caseData.caseNumber}</span>`;
-		}
-		if (caseData.technique) {
-			html += `<span class="case-technique">Technique: ${caseData.technique}</span>`;
-		}
-		if (caseData.age) {
-			html += `<span class="case-age">Age: ${caseData.age}</span>`;
-		}
-		if (caseData.gender) {
-			html += `<span class="case-gender">Gender: ${caseData.gender}</span>`;
-		}
-		html += '</div>';
-		html += '</div>';
-
-		// Before/After images
-		const caseAltText = `Before and after ${caseData.procedureName || ''} case ${caseData.caseNumber || ''}`;
-		if (caseData.photos && caseData.photos.length > 0) {
-			html += '<div class="brag-book-gallery-case-images">';
-
-			caseData.photos.forEach((photo, index) => {
-				// Skip if both images are missing
-				if (!photo.beforeImage && !photo.afterImage) return;
-
-				html += '<div class="brag-book-gallery-case-image-pair">';
-
-				// For processed images, show single combined image
-				if (photo.isProcessed && photo.beforeImage) {
-					html += '<div class="processed-image">';
-					html += `<img src="${photo.beforeImage}" alt="${caseAltText}" />`;
-					if (photo.caption) {
-						html += `<p class="image-caption">${photo.caption}</p>`;
-					}
-					html += '</div>';
-				} else {
-					// Show separate before/after images
-					// Before image
-					if (photo.beforeImage) {
-						html += '<div class="before-image">';
-						html += '<h3>Before</h3>';
-						html += `<img src="${photo.beforeImage}" alt="${caseAltText}" loading="lazy" />`;
-						html += '</div>';
-					}
-
-					// After image
-					if (photo.afterImage) {
-						html += '<div class="after-image">';
-						html += '<h3>After</h3>';
-						html += `<img src="${photo.afterImage}" alt="${caseAltText}" loading="lazy" />`;
-						html += '</div>';
-					}
-
-					if (photo.caption) {
-						html += `<p class="image-caption">${photo.caption}</p>`;
-					}
-				}
-
-				html += '</div>';
-			});
-
-			html += '</div>';
-		} else {
-			html += '<div class="brag-book-gallery-no-images">No images available for this case.</div>';
-		}
-
-		// Case details/description
-		if (caseData.description) {
-			html += '<div class="brag-book-gallery-case-description">';
-			html += '<h3>Details</h3>';
-			// If description contains HTML, use it directly
-			if (caseData.description.includes('<')) {
-				html += caseData.description;
-			} else {
-				html += `<p>${caseData.description}</p>`;
-			}
-			html += '</div>';
-		}
-
-		html += '</div>';
-
-		// Update the gallery content
-		galleryContent.innerHTML = html;
-
-		// Scroll to top of content
-		galleryContent.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
-	}
-
-	handleSearch(query) {
-		const normalizedQuery = query.toLowerCase().trim();
-		// Search implementation would go here
-	}
-
 	applyFilters(activeFilters) {
 		// Filter implementation would go here
 	}
@@ -1402,7 +1280,7 @@ class BRAGbookGalleryApp {
 			});
 
 			// Send the form data to the WordPress AJAX endpoint
-			const response = await fetch(bragBookGalleryConfig.ajaxUrl, {
+			const response = await fetchWithFreshNonce(bragBookGalleryConfig.ajaxUrl, {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/x-www-form-urlencoded',
@@ -1937,37 +1815,6 @@ class BRAGbookGalleryApp {
 	}
 
 	/**
-	 * Create a procedure filter badge
-	 */
-	createProcedureBadge(category, procedure, filterKey) {
-		const badge = document.createElement('div');
-		badge.className = 'brag-book-gallery-filter-badge';
-		badge.setAttribute('data-filter-key', filterKey);
-
-		let displayText = procedure; // Procedures just show the name
-
-		badge.innerHTML = `
-			<span class="brag-book-gallery-badge-text">${displayText}</span>
-			<button class="brag-book-gallery-badge-remove" aria-label="Remove ${displayText} filter">
-				<svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
-					<path d="M13 1L1 13M1 1l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-				</svg>
-			</button>
-		`;
-
-		// Add click handler to remove button
-		const removeButton = badge.querySelector('.brag-book-gallery-badge-remove');
-		removeButton.addEventListener('click', (e) => {
-			e.preventDefault();
-			if (this.components.filterSystem) {
-				this.components.filterSystem.removeFilterBadge(filterKey);
-			}
-		});
-
-		return badge;
-	}
-
-	/**
 	 * Remove a demographic filter
 	 */
 	removeDemographicFilter(category, value) {
@@ -2087,39 +1934,6 @@ class BRAGbookGalleryApp {
 		}, 100);
 	}
 
-	/**
-	 * Reload gallery content (clear all filters and show all cases)
-	 */
-	reloadGalleryContent() {
-		// Find the filtered gallery container
-		const filteredGallery = document.querySelector('.brag-book-gallery-filtered-results');
-
-		if (filteredGallery) {
-			// Trigger AJAX reload with no filters
-			const formData = new FormData();
-			formData.append('action', 'brag_book_gallery_load_filtered_gallery');
-			formData.append('nonce', window.bragBookGalleryAjax?.nonce || '');
-			formData.append('procedure_ids', ''); // Empty procedure IDs = show all
-			formData.append('has_nudity', document.body.classList.contains('nudity-accepted') ? '1' : '0');
-
-			fetch(window.bragBookGalleryAjax?.ajax_url || '/wp-admin/admin-ajax.php', {
-				method: 'POST',
-				body: formData
-			})
-			.then(response => response.json())
-			.then(data => {
-				if (data.success) {
-					filteredGallery.innerHTML = data.data.html;
-				} else {
-					console.error('Failed to reload gallery:', data.data?.message);
-				}
-			})
-			.catch(error => {
-				console.error('Error reloading gallery:', error);
-			});
-		}
-	}
-
 	updateFavoritesCount(count) {
 		// Update all favorites count elements
 		const countElements = document.querySelectorAll('[data-favorites-count]');
@@ -2149,16 +1963,6 @@ class BRAGbookGalleryApp {
 				this.toggleFavoritesView();
 			});
 		});
-	}
-
-	showFavoritesView() {
-		// Always show favorites (used by sidebar link)
-		const favoritesBtns = document.querySelectorAll('[data-action="show-favorites"]');
-		favoritesBtns.forEach(btn => btn.classList.add('active'));
-
-		// Note: URL manipulation removed - we now navigate to actual myfavorites page
-
-		this.showFavoritesOnly();
 	}
 
 	toggleFavoritesView() {
@@ -2262,7 +2066,7 @@ class BRAGbookGalleryApp {
 		const nonce = window.bragBookGalleryConfig?.nonce || '';
 
 		// Load from API
-		fetch(ajaxUrl, {
+		fetchWithFreshNonce(ajaxUrl, {
 			method: 'POST',
 			headers: {
 				'Content-Type': 'application/x-www-form-urlencoded',
@@ -2469,25 +2273,6 @@ class BRAGbookGalleryApp {
 			this.components.filterSystem.loadInitialCases();
 		}
 	}
-
-	showFavoritesEmptyState() {
-		const galleryContent = document.getElementById('gallery-content');
-		if (!galleryContent) return;
-
-		// Hide carousel sections
-		const sectionsContainer = galleryContent.querySelector('#gallery-sections');
-		if (sectionsContainer) {
-			sectionsContainer.style.display = 'none';
-		}
-
-		// Clear cases grid
-		const casesGrid = galleryContent.querySelector('.brag-book-gallery-cases-grid');
-		if (casesGrid) {
-			casesGrid.innerHTML = '';
-			// Note: Empty state now handled server-side
-		}
-	}
-
 
 	reinitializeGalleryComponents() {
 		// Reinitialize case links
@@ -2971,7 +2756,7 @@ class BRAGbookGalleryApp {
 				requestParams.procedure_ids = procedureIds;
 			}
 
-			const response = await fetch(bragBookGalleryConfig.ajaxUrl, {
+			const response = await fetchWithFreshNonce(bragBookGalleryConfig.ajaxUrl, {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/x-www-form-urlencoded',
@@ -2994,145 +2779,6 @@ class BRAGbookGalleryApp {
 		}
 	}
 
-
-	/**
-	 * Update SEO meta tags for case details
-	 */
-	updateCaseDetailsSEO(caseData, procedureName) {
-		if (!caseData) return;
-
-		const caseId = caseData.id || '';
-		const title = procedureName ?
-			`${procedureName} Case ${caseId} - Before & After` :
-			`Case ${caseId} - Before & After`;
-
-		// Update page title
-		document.title = title;
-
-		// Update meta description
-		let description = `View before and after photos for Case ${caseId}`;
-		if (procedureName) {
-			description = `${procedureName} before and after photos - Case ${caseId}. See real patient results.`;
-		}
-
-		this.updateMetaTag('description', description);
-
-		// Update canonical URL
-		const canonicalUrl = window.location.href;
-		this.updateLinkTag('canonical', canonicalUrl);
-
-		// Add structured data for case details
-		this.addCaseStructuredData(caseData, procedureName);
-	}
-
-	/**
-	 * Update or create meta tag
-	 */
-	updateMetaTag(name, content) {
-		let metaTag = document.querySelector(`meta[name="${name}"]`);
-		if (!metaTag) {
-			metaTag = document.createElement('meta');
-			metaTag.setAttribute('name', name);
-			document.head.appendChild(metaTag);
-		}
-		metaTag.setAttribute('content', content);
-	}
-
-	/**
-	 * Update or create link tag
-	 */
-	updateLinkTag(rel, href) {
-		let linkTag = document.querySelector(`link[rel="${rel}"]`);
-		if (!linkTag) {
-			linkTag = document.createElement('link');
-			linkTag.setAttribute('rel', rel);
-			document.head.appendChild(linkTag);
-		}
-		linkTag.setAttribute('href', href);
-	}
-
-	/**
-	 * Add structured data for case details
-	 */
-	addCaseStructuredData(caseData, procedureName) {
-		const structuredData = {
-			"@context": "https://schema.org",
-			"@type": "MedicalProcedure",
-			"name": procedureName || "Medical Procedure",
-			"identifier": caseData.id,
-			"image": [],
-			"description": `Before and after case study for ${procedureName || 'medical procedure'}`
-		};
-
-		// Add images to structured data
-		if (caseData.photoSets && Array.isArray(caseData.photoSets)) {
-			caseData.photoSets.forEach(photoSet => {
-				if (photoSet.postProcessedImageLocation) {
-					structuredData.image.push(photoSet.postProcessedImageLocation);
-				} else if (photoSet.beforeLocationUrl) {
-					structuredData.image.push(photoSet.beforeLocationUrl);
-				} else if (photoSet.afterLocationUrl1) {
-					structuredData.image.push(photoSet.afterLocationUrl1);
-				}
-			});
-		}
-
-		// Remove existing structured data script
-		const existingScript = document.querySelector('script[data-case-structured-data]');
-		if (existingScript) {
-			existingScript.remove();
-		}
-
-		// Add new structured data script
-		const script = document.createElement('script');
-		script.type = 'application/ld+json';
-		script.setAttribute('data-case-structured-data', 'true');
-		script.textContent = JSON.stringify(structuredData);
-		document.head.appendChild(script);
-	}
-
-	/**
-	 * Get procedure IDs from procedure slug using sidebar data
-	 * @param {string} procedureSlug - The procedure slug to look up
-	 * @returns {string|null} - Comma-separated procedure IDs or null if not found
-	 */
-	getProcedureIdsFromSlug(procedureSlug) {
-		if (!procedureSlug) {
-			return null;
-		}
-
-		// Try to get from sidebar data first
-		if (window.bragBookGalleryConfig?.sidebarData) {
-			const sidebarData = window.bragBookGalleryConfig.sidebarData;
-
-			// Search through categories for the procedure
-			for (const category of Object.values(sidebarData)) {
-				if (category.procedures) {
-					for (const procedure of category.procedures) {
-						if (procedure.slug === procedureSlug) {
-							// Return comma-separated IDs if available
-							return procedure.ids ? procedure.ids.join(',') : null;
-						}
-					}
-				}
-			}
-		}
-
-		// First, check if we're on a case details page - look for the case detail view container
-		const caseDetailView = document.querySelector('.brag-book-gallery-case-detail-view');
-		if (caseDetailView && caseDetailView.dataset.procedureIds) {
-			return caseDetailView.dataset.procedureIds;
-		}
-
-		// Check if there's a procedure link in the DOM that matches the slug
-		const procedureLink = document.querySelector(`[data-procedure="${procedureSlug}"]`);
-		if (procedureLink && procedureLink.dataset.procedureIds) {
-			return procedureLink.dataset.procedureIds;
-		}
-
-		console.warn(`⚠️ Could not find procedure IDs for slug: ${procedureSlug}`);
-		return null;
-	}
 
 	/**
 	 * Set active state on sidebar for the current case's procedure
@@ -3298,7 +2944,7 @@ class BRAGbookGalleryApp {
 			formData.append('nonce', window.bragBookGalleryConfig?.nonce || '');
 			formData.append('email', userInfo.email);
 
-			const response = await fetch(window.bragBookGalleryConfig?.ajaxUrl || '/wp-admin/admin-ajax.php', {
+			const response = await fetchWithFreshNonce(window.bragBookGalleryConfig?.ajaxUrl || '/wp-admin/admin-ajax.php', {
 				method: 'POST',
 				body: formData
 			});
@@ -3420,7 +3066,7 @@ class BRAGbookGalleryApp {
 			formData.append('nonce', window.bragBookGalleryConfig?.nonce || '');
 			formData.append('api_case_id', apiCaseId);
 
-			const response = await fetch(window.bragBookGalleryConfig?.ajaxUrl || '/wp-admin/admin-ajax.php', {
+			const response = await fetchWithFreshNonce(window.bragBookGalleryConfig?.ajaxUrl || '/wp-admin/admin-ajax.php', {
 				method: 'POST',
 				body: formData
 			});
@@ -3599,7 +3245,7 @@ class BRAGbookGalleryApp {
 			formData.append('nonce', window.bragBookGalleryConfig?.nonce || '');
 			formData.append('post_ids', JSON.stringify(favoritePostIds));
 
-			const response = await fetch(window.bragBookGalleryConfig?.ajaxUrl || '/wp-admin/admin-ajax.php', {
+			const response = await fetchWithFreshNonce(window.bragBookGalleryConfig?.ajaxUrl || '/wp-admin/admin-ajax.php', {
 				method: 'POST',
 				body: formData
 			});
@@ -3796,146 +3442,6 @@ class BRAGbookGalleryApp {
 		`;
 
 		galleryContent.innerHTML = promptHtml;
-	}
-
-	/**
-	 * Get favorites data for the given favorite IDs
-	 */
-	async getFavoritesData(favoriteIds) {
-		if (!favoriteIds || favoriteIds.length === 0) {
-			return [];
-		}
-
-		// For now, return basic structure that matches what the PHP expects
-		// In a full implementation, you'd fetch case details from the API
-		return favoriteIds.map(caseId => ({
-			id: caseId,
-			images: [], // Will be populated from server if needed
-			procedures: [], // Will be populated from server if needed
-			age: '',
-			gender: ''
-		}));
-	}
-
-	/**
-	 * Load and display user favorites from localStorage and/or API
-	 */
-	async loadUserFavorites() {
-		if (!this.favoritesManager) return;
-
-		const favoritesGrid = document.getElementById('favoritesGrid');
-		const favoritesEmpty = document.getElementById('favoritesEmpty');
-		const favoritesActions = document.getElementById('favoritesActions');
-		const loadingEl = document.getElementById('favoritesLoading');
-
-		if (!favoritesGrid || !favoritesEmpty || !favoritesActions) return;
-
-		const favorites = this.favoritesManager.getFavorites();
-		const userInfo = this.favoritesManager.getUserInfo();
-
-		if (favorites.size === 0) {
-			// Show empty state
-			favoritesEmpty.style.display = 'block';
-			favoritesGrid.style.display = 'none';
-			favoritesActions.style.display = 'none';
-			return;
-		}
-
-		// Show loading while fetching grid
-		if (loadingEl) loadingEl.style.display = 'block';
-		favoritesEmpty.style.display = 'none';
-		favoritesGrid.style.display = 'none';
-		favoritesActions.style.display = 'none';
-
-		try {
-			// Convert favorites set to array for API call
-			const favoritesData = await this.getFavoritesData(Array.from(favorites));
-
-			// Call AJAX endpoint to get favorites grid HTML
-			const response = await this.callAjaxEndpoint('brag_book_load_favorites_grid', {
-				favorites: favoritesData,
-				userInfo: userInfo,
-				columns: 3
-			});
-
-			// Hide loading
-			if (loadingEl) loadingEl.style.display = 'none';
-
-			if (response.success && response.data.html) {
-				if (response.data.isEmpty) {
-					// Server returned empty state
-					favoritesEmpty.style.display = 'block';
-					favoritesGrid.style.display = 'none';
-					favoritesActions.style.display = 'none';
-				} else {
-					// Replace grid content with server-rendered HTML
-					favoritesGrid.innerHTML = response.data.html;
-					favoritesGrid.style.display = 'grid';
-					favoritesActions.style.display = 'flex';
-				}
-			} else {
-				// Error from server - show empty state with error message
-				console.error('Failed to load favorites grid:', response.data?.message || 'Unknown error');
-				favoritesEmpty.style.display = 'block';
-				favoritesGrid.style.display = 'none';
-				favoritesActions.style.display = 'none';
-			}
-		} catch (error) {
-			// Network or other error - hide loading and show empty state
-			console.error('Error loading favorites grid:', error);
-			if (loadingEl) loadingEl.style.display = 'none';
-			favoritesEmpty.style.display = 'block';
-			favoritesGrid.style.display = 'none';
-			favoritesActions.style.display = 'none';
-		}
-	}
-
-	/**
-	 * Populate the favorites grid with case data
-	 */
-	async populateFavoritesGrid(favoriteIds) {
-		const favoritesGrid = document.getElementById('favoritesGrid');
-		if (!favoritesGrid) return;
-
-		// Clear existing content
-		favoritesGrid.innerHTML = '';
-
-		// For now, create placeholder cards for favorited cases
-		// In a full implementation, you'd fetch case details from the API
-		favoriteIds.forEach(caseId => {
-			const card = document.createElement('div');
-			card.className = 'brag-book-gallery-case-card';
-			card.dataset.caseId = caseId;
-
-			card.innerHTML = `
-				<div class="brag-book-gallery-case-card-image">
-					<img src="${window.bragBookGalleryConfig?.placeholderImage || '#'}"
-						 alt="Before and after case ${caseId}"
-						 loading="lazy">
-				</div>
-				<div class="brag-book-gallery-case-card-content">
-					<h3>Case ${caseId}</h3>
-					<p>Favorited case details would be loaded here</p>
-				</div>
-				<div class="brag-book-gallery-item-actions">
-					<button class="brag-book-gallery-favorite-button"
-							data-favorited="true"
-							aria-pressed="true"
-							data-item-id="${caseId}">
-						<svg fill="red" stroke="red" stroke-width="2" viewBox="0 0 24 24">
-							<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-						</svg>
-					</button>
-				</div>
-			`;
-
-			favoritesGrid.appendChild(card);
-		});
-
-		// Reinitialize favorite buttons
-		if (this.favoritesManager) {
-			this.favoritesManager.refreshEventListeners();
-		}
 	}
 }
 

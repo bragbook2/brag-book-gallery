@@ -13,6 +13,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   NudityWarningManager: function() { return /* binding */ NudityWarningManager; },
 /* harmony export */   PhoneFormatter: function() { return /* binding */ PhoneFormatter; },
 /* harmony export */   escapeHtml: function() { return /* binding */ escapeHtml; },
+/* harmony export */   fetchWithFreshNonce: function() { return /* binding */ fetchWithFreshNonce; },
 /* harmony export */   prefersReducedMotion: function() { return /* binding */ prefersReducedMotion; },
 /* harmony export */   scrollBehavior: function() { return /* binding */ scrollBehavior; },
 /* harmony export */   setFavorited: function() { return /* binding */ setFavorited; }
@@ -210,6 +211,32 @@ function setFavorited(element, isSaved) {
   if (element.tagName === 'BUTTON') {
     element.setAttribute('aria-pressed', String(isSaved));
   }
+}
+
+/**
+ * Send an AJAX request, and repeat it once if its nonce had expired.
+ *
+ * A page cache can serve a page for longer than its nonce lives. The server
+ * then rejects the request before acting on it and returns a fresh nonce in a
+ * header, so the repeat cannot send anything twice.
+ *
+ * @param {string}      url     The admin-ajax.php URL.
+ * @param {RequestInit} options Fetch options; body must be FormData or URLSearchParams.
+ * @returns {Promise<Response>} The response to use.
+ */
+async function fetchWithFreshNonce(url, options) {
+  const response = await fetch(url, options);
+  const freshNonce = response.headers.get('X-BRAGBook-Nonce');
+  if (!freshNonce) {
+    return response;
+  }
+  if (window.bragBookGalleryConfig) {
+    window.bragBookGalleryConfig.nonce = freshNonce;
+    // The consultation handler accepts the gallery nonce too.
+    window.bragBookGalleryConfig.consultation_nonce = freshNonce;
+  }
+  options.body.set('nonce', freshNonce);
+  return fetch(url, options);
 }
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -602,12 +629,12 @@ __webpack_require__.r(__webpack_exports__);
     if (procedure) {
       body.set('procedure', procedure);
     }
-    fetch(config.ajaxUrl, {
+    (0,_modules_utilities_js__WEBPACK_IMPORTED_MODULE_0__.fetchWithFreshNonce)(config.ajaxUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
       },
-      body: body.toString()
+      body
     }).then(response => response.json()).then(payload => {
       if (!payload || !payload.success) {
         restoreGrid(state);

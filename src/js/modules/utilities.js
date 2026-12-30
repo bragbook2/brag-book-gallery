@@ -214,6 +214,33 @@ function setFavorited(element, isSaved) {
 	}
 }
 
+/**
+ * Send an AJAX request, and repeat it once if its nonce had expired.
+ *
+ * A page cache can serve a page for longer than its nonce lives. The server
+ * then rejects the request before acting on it and returns a fresh nonce in a
+ * header, so the repeat cannot send anything twice.
+ *
+ * @param {string}      url     The admin-ajax.php URL.
+ * @param {RequestInit} options Fetch options; body must be FormData or URLSearchParams.
+ * @returns {Promise<Response>} The response to use.
+ */
+async function fetchWithFreshNonce(url, options) {
+	const response = await fetch(url, options);
+	const freshNonce = response.headers.get('X-BRAGBook-Nonce');
+	if (!freshNonce) {
+		return response;
+	}
+
+	if (window.bragBookGalleryConfig) {
+		window.bragBookGalleryConfig.nonce = freshNonce;
+		// The consultation handler accepts the gallery nonce too.
+		window.bragBookGalleryConfig.consultation_nonce = freshNonce;
+	}
+	options.body.set('nonce', freshNonce);
+	return fetch(url, options);
+}
+
 const prefersReducedMotion = () =>
 	window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -226,6 +253,7 @@ export {
 	PhoneFormatter,
 	escapeHtml,
 	setFavorited,
+	fetchWithFreshNonce,
 	prefersReducedMotion,
 	scrollBehavior,
 };
