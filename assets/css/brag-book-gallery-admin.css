@@ -9470,20 +9470,7 @@ body.wp-admin #wpfooter {
 
 .brag-book-sync-history-wrapper {
   margin-top: var(--space-5, 1.25rem);
-}
-.brag-book-sync-history-wrapper .tablenav {
-  margin-bottom: var(--space-4, 1rem);
-}
-.brag-book-sync-history-wrapper .tablenav .actions {
-  display: flex;
-  gap: var(--space-2, 0.5rem);
-}
-.brag-book-sync-history-wrapper .wp-list-table .check-column {
-  width: 2.5%;
-  padding: var(--space-2, 0.5rem);
-}
-.brag-book-sync-history-wrapper .wp-list-table .actions-column .button {
-  margin-right: var(--space-1, 0.25rem);
+  overflow-x: auto;
 }
 .brag-book-sync-history-wrapper .status-badge {
   display: inline-flex;

@@ -4,6 +4,24 @@ All notable changes to the BRAGBook Gallery plugin will be documented in this fi
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.9.9-beta4] - 2026-12-31 (Beta Release)
+
+### Added
+
+- **Sync History**: the Sync page lists the last 50 syncs with their status,
+  counts, duration and error message.
+
+### Changed
+
+- **Database tables on the Debug page**: the list no longer shows the old Sync
+  History table, which most sites do not have.
+
+### Fixed
+
+- **Sync log counts**: a manual sync writes one record for its cases, with the
+  number of cases. Before, it wrote an empty record for every ten cases.
+- **Delete All Data**: the sync log is emptied too.
+
 ## [4.9.9-beta3] - 2026-12-31 (Beta Release)
 
 ### Fixed

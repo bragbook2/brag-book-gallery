@@ -676,6 +676,9 @@ class Database {
 	 * Retrieves recent sync log entries with caching for performance.
 	 * Uses prepared statements for security.
 	 *
+	 * Skips the empty rows that versions before 4.9.9 wrote for every batch of
+	 * the cases stage.
+	 *
 	 * @since 3.0.0
 	 *
 	 * @param int $limit Number of logs to retrieve (max 100).
@@ -694,7 +697,9 @@ class Database {
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.NotPrepared -- Custom table query
 		$results = $this->wpdb->get_results(
 			$this->wpdb->prepare(
-				'SELECT * FROM %i ORDER BY started_at DESC LIMIT %d',
+				"SELECT * FROM %i
+				WHERE NOT ( sync_type = 'stage_3' AND sync_status = 'completed' AND items_processed = 0 AND items_failed = 0 )
+				ORDER BY started_at DESC, id DESC LIMIT %d",
 				$table_name,
 				$limit
 			)

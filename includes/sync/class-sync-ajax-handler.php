@@ -26,6 +26,13 @@ if ( ! defined( 'WPINC' ) ) {
 class Sync_Ajax_Handler {
 
 	/**
+	 * Option with the log row ID of the running Stage 3.
+	 *
+	 * @since 4.9.9
+	 */
+	public const STAGE_3_LOG_OPTION = 'brag_book_gallery_stage3_log_id';
+
+	/**
 	 * Initialize AJAX handlers
 	 *
 	 * @since 3.3.0
@@ -540,6 +547,50 @@ class Sync_Ajax_Handler {
 	}
 
 	/**
+	 * Get the log row of the running Stage 3
+	 *
+	 * The browser runs Stage 3 in many small batches. While the saved state says
+	 * that there is more to do, they share one row.
+	 *
+	 * @since 4.9.9
+	 *
+	 * @param object $database Database service.
+	 * @return int|false Log row ID, false when it could not be written.
+	 */
+	private static function get_stage_3_log_id( object $database ): int|false {
+		$log_id = (int) get_option( self::STAGE_3_LOG_OPTION, 0 );
+
+		if ( $log_id > 0 && get_option( 'brag_book_stage3_state' ) ) {
+			return $log_id;
+		}
+
+		$log_id = $database->log_sync_operation( 'stage_3', 'started', 0, 0, '', 'manual' );
+		update_option( self::STAGE_3_LOG_OPTION, (int) $log_id, false );
+
+		return $log_id;
+	}
+
+	/**
+	 * Write the totals so far to the log row of Stage 3
+	 *
+	 * @since 4.9.9
+	 *
+	 * @param object $database Database service.
+	 * @param int    $log_id   Log row ID.
+	 * @param array  $result   Result of Chunked_Data_Sync::execute_stage_3().
+	 * @return void
+	 */
+	private static function log_stage_3_batch( object $database, int $log_id, array $result ): void {
+		$database->update_sync_log(
+			$log_id,
+			( $result['needs_continue'] ?? false ) ? 'started' : 'completed',
+			$result['created_posts'] + $result['updated_posts'],
+			$result['failed_cases'],
+			''
+		);
+	}
+
+	/**
 	 * Handle Stage 3 sync request
 	 *
 	 * @return void
@@ -569,7 +620,7 @@ class Sync_Ajax_Handler {
 		// Create initial log entry
 		$log_id = null;
 		if ( $database ) {
-			$log_id = $database->log_sync_operation( 'stage_3', 'started', 0, 0, '', 'manual' );
+			$log_id = self::get_stage_3_log_id( $database );
 		}
 
 		try {
@@ -585,9 +636,7 @@ class Sync_Ajax_Handler {
 			if ( $result['success'] ) {
 				// Update log entry
 				if ( $database && $log_id ) {
-					$items_processed = ( $result['created'] ?? 0 ) + ( $result['updated'] ?? 0 );
-					$items_failed = $result['failed'] ?? 0;
-					$database->update_sync_log( $log_id, 'completed', $items_processed, $items_failed, '' );
+					self::log_stage_3_batch( $database, $log_id, $result );
 				}
 
 				// Update last sync time

@@ -65,18 +65,17 @@ $render = static function ( array $tables ): string {
 $html = $render( [
 	'wp_brag_sync_registry' => 1234,
 	'wp_brag_sync_log'      => 0,
-	'wp_brag_book_sync_log' => 1,
 ] );
-foreach ( [ 'wp_brag_sync_registry', 'wp_brag_sync_log', 'wp_brag_book_sync_log' ] as $table ) {
+foreach ( [ 'wp_brag_sync_registry', 'wp_brag_sync_log' ] as $table ) {
 	assert( str_contains( $html, "<code>{$table}</code>" ), "{$table} is listed" );
 }
 assert( str_contains( $html, 'Created (1,234 rows)' ) );
 assert( str_contains( $html, 'Created (0 rows)' ), 'an empty table still exists' );
-assert( str_contains( $html, 'Created (1 row)' ) );
+assert( ! str_contains( $html, 'brag_book_sync_log' ), 'the old table is not listed' );
 assert( ! str_contains( $html, 'Missing' ) );
 
-$html = $render( [ 'wp_brag_sync_registry' => 5 ] );
-assert( 1 === substr_count( $html, 'Created (' ) );
-assert( 2 === substr_count( $html, 'Missing' ) );
+$html = $render( [ 'wp_brag_sync_registry' => 1 ] );
+assert( 1 === substr_count( $html, 'Created (1 row)' ) );
+assert( 1 === substr_count( $html, 'Missing' ) );
 
 echo "OK\n";

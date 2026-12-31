@@ -137,12 +137,10 @@ final class Debug_Database_Info {
 		$tables = [
 			$wpdb->prefix . 'brag_sync_registry' => __( 'Sync Registry', 'brag-book-gallery' ),
 			$wpdb->prefix . 'brag_sync_log'      => __( 'Sync Log', 'brag-book-gallery' ),
-			$wpdb->prefix . 'brag_book_sync_log' => __( 'Sync History', 'brag-book-gallery' ),
 		];
 
 		?>
 		<h3><?php esc_html_e( 'Database Tables', 'brag-book-gallery' ); ?></h3>
-		<p class="description"><?php esc_html_e( 'Only the older full sync creates Sync History. It is normal for that table to be missing on sites that use the stage sync.', 'brag-book-gallery' ); ?></p>
 		<div class="system-status-rows">
 			<?php
 			$index = 0;
