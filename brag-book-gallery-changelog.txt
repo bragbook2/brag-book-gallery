@@ -1,5 +1,10 @@
 === BRAGBook Gallery Changelog ===
 
+= 4.9.9-beta3 (2026-12-31) =
+
+* Fixed: `create_or_update_procedure()` in `Chunked_Data_Sync` and `Data_Sync` finds the term with the new `Procedure_Term_Sync::find_term()`: by `procedure_id` term meta when the slug changed, by slug otherwise. Terms with the same `procedure_id` and parent whose slug is no longer in the API are joined into the lowest term ID; cases and child terms move, the copy is deleted.
+* Added: `Procedure_Term_Sync::redirect_old_slug()` on `template_redirect` sends a 301 from slugs stored in the `brag_book_gallery_old_slug` term meta, for procedure and case addresses.
+
 = 4.9.9-beta2 (2026-12-31) =
 
 * Changed: `render_database_tables_check()` moved from `Debug_Diagnostic_Tools` to `Debug_Database_Info`. It prints Created (row count) or Missing for `brag_sync_registry`, `brag_sync_log` and, new in the list, `brag_book_sync_log`, which only `Data_Sync` creates.

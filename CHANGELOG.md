@@ -4,6 +4,20 @@ All notable changes to the BRAGBook Gallery plugin will be documented in this fi
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.9.9-beta3] - 2026-12-31 (Beta Release)
+
+### Fixed
+
+- **Renamed procedures**: when a procedure or category is renamed in the
+  BRAGBook app, the sync now updates the existing one. Before, it added a second
+  one and kept the old. The next sync joins copies that already exist into the
+  oldest one and moves their cases to it.
+
+### Added
+
+- **Redirect for renamed procedures**: the old address of a renamed procedure,
+  and of its cases, redirects (301) to the new address.
+
 ## [4.9.9-beta2] - 2026-12-31 (Beta Release)
 
 ### Changed
