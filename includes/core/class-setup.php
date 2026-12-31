@@ -361,6 +361,9 @@ final class Setup {
 		// Remove a provider's synced media-library image when its term is deleted.
 		\BRAGBookGallery\Includes\Sync\Provider_Image_Sync::register();
 
+		// Redirect the old addresses of renamed procedures.
+		\BRAGBookGallery\Includes\Sync\Procedure_Term_Sync::register();
+
 		// Check if we need to flush rewrite rules for new case URL structure (one-time)
 		if ( ! get_option( 'brag_book_gallery_case_url_structure_updated', false ) ) {
 			update_option( 'brag_book_gallery_flush_rewrite_rules', true );

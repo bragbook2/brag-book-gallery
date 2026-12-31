@@ -93,6 +93,10 @@ Uninstalling the plugin removes all plugin settings, custom database tables, tra
 
 == Changelog ==
 
+= 4.9.9-beta3 =
+* Fixed: Renaming a procedure in the BRAGBook app updates it on the site instead of adding a second one. Copies from earlier syncs are joined.
+* Added: The old address of a renamed procedure redirects to the new one.
+
 = 4.9.9-beta2 =
 * Changed: The Database Info tab on the Debug page shows whether each plugin database table was created.
 
