@@ -35,8 +35,7 @@ if (typeof window.BRAGbookSyncAdmin === 'undefined') {
 			this.nonces = {
 				sync: this.config.sync_nonce || '',
 				general: this.config.nonce || '',
-				clearLog: this.config.clear_log_nonce || '',
-				delete: this.config.delete_nonce || ''
+				clearLog: this.config.clear_log_nonce || ''
 			};
 			this.messages = this.config.messages || {};
 
@@ -59,7 +58,6 @@ if (typeof window.BRAGbookSyncAdmin === 'undefined') {
 		 */
 		init() {
 			this.bindSyncControls();
-			this.bindHistoryControls();
 			this.bindProgressHandlers();
 
 			// Setup auto-dismiss for notices
@@ -77,31 +75,6 @@ if (typeof window.BRAGbookSyncAdmin === 'undefined') {
 		 */
 		bindSyncControls() {
 				// Legacy sync buttons removed - using Stage-Based Sync instead
-		}
-
-		/**
-		 * Bind history control event listeners
-		 */
-		bindHistoryControls() {
-			// View details buttons
-			document.querySelectorAll('.view-details').forEach(btn => {
-				btn.addEventListener('click', (e) => {
-					const details = e.target.getAttribute('data-details');
-					this.showSyncDetails(details);
-				});
-			});
-
-			// Delete record buttons
-			document.querySelectorAll('.delete-sync-record').forEach(btn => {
-				btn.addEventListener('click', (e) => {
-					const recordId = e.target.getAttribute('data-sync-id');
-					// Try to get the date from the row
-					const row = e.target.closest('tr');
-					const dateCell = row ? row.querySelector('td:first-child') : null;
-					const recordDate = dateCell ? dateCell.textContent.trim() : 'this sync record';
-					this.deleteSyncRecord(recordId, recordDate);
-				});
-			});
 		}
 
 		/**
@@ -490,149 +463,6 @@ if (typeof window.BRAGbookSyncAdmin === 'undefined') {
 		}
 
 
-
-		/**
-		 * Delete sync record
-		 */
-		async deleteSyncRecord(recordId, recordDate) {
-			const confirmMsg = this.messages.confirm_delete_record || 'Are you sure you want to delete this sync record?';
-			if (!confirm(`${confirmMsg}\n\nRecord: ${recordDate}`)) {
-				return;
-			}
-
-			try {
-				const formData = new FormData();
-				formData.append('action', 'brag_book_delete_sync_record');
-				formData.append('nonce', this.nonces.delete);
-				formData.append('sync_id', recordId); // Changed from record_id to sync_id
-
-				const response = await fetch(this.ajaxUrl, {
-					method: 'POST',
-					body: formData
-				});
-
-				const result = await response.json();
-
-				if (result.success) {
-					this.showNotice(result.data.message, 'success');
-					setTimeout(() => window.location.reload(), 1500);
-				} else {
-					this.showNotice(result.data.message, 'error');
-				}
-
-			} catch (error) {
-				console.error('Delete record error:', error);
-				this.showNotice('Failed to delete sync record: ' + error.message, 'error');
-			}
-		}
-
-		/**
-		 * Show sync details in a modal or alert
-		 */
-		showSyncDetails(detailsJson) {
-			try {
-				const details = JSON.parse(detailsJson);
-
-				// Check if there's an activity log to display
-				if (details.activity_log && typeof details.activity_log === 'object') {
-					this.showActivityLogReport(details);
-				} else {
-					// Fallback to JSON view for older records without activity log
-					const formatted = JSON.stringify(details, null, 2);
-					alert('Sync Details:\n\n' + formatted);
-				}
-			} catch (error) {
-				alert('Sync Details:\n\n' + detailsJson);
-			}
-		}
-
-		/**
-		 * Show formatted activity log report
-		 */
-		showActivityLogReport(details) {
-			// Create a modal-style dialog
-			const modal = document.createElement('div');
-			modal.style.cssText = `
-				position: fixed;
-				top: 0;
-				left: 0;
-				right: 0;
-				bottom: 0;
-				background: rgba(0,0,0,0.8);
-				z-index: 10000;
-				display: flex;
-				align-items: center;
-				justify-content: center;
-			`;
-
-			const content = document.createElement('div');
-			content.style.cssText = `
-				background: #fff;
-				padding: 20px;
-				border-radius: 5px;
-				max-width: 80%;
-				max-height: 80%;
-				overflow-y: auto;
-				box-shadow: 0 4px 20px rgba(0,0,0,0.3);
-			`;
-
-			// Build the report content
-			let reportHtml = '<h2 style="margin-top: 0;">Sync Activity Report</h2>';
-
-			// Summary section
-			reportHtml += '<h3>Summary</h3>';
-			reportHtml += '<div style="background: #f9f9f9; padding: 10px; border-radius: 3px; margin-bottom: 20px;">';
-			reportHtml += `<p><strong>Procedures Created:</strong> ${details.created || 0}</p>`;
-			reportHtml += `<p><strong>Procedures Updated:</strong> ${details.updated || 0}</p>`;
-			reportHtml += `<p><strong>Cases Created:</strong> ${details.cases_created || 0}</p>`;
-			reportHtml += `<p><strong>Cases Updated:</strong> ${details.cases_updated || 0}</p>`;
-			reportHtml += `<p><strong>Total Cases Processed:</strong> ${details.total_processed || 0}</p>`;
-			if (details.duration) {
-				reportHtml += `<p><strong>Duration:</strong> ${details.duration}</p>`;
-			}
-			reportHtml += '</div>';
-
-			// Activity log section
-			if (details.activity_log) {
-				reportHtml += '<h3>Activity Log</h3>';
-				reportHtml += '<div style="background: #f1f1f1; padding: 10px; border-radius: 3px; font-family: monospace; font-size: 12px; max-height: 300px; overflow-y: auto;">';
-
-				// Format the current step and progress info
-				const log = details.activity_log;
-				if (log.current_step) {
-					reportHtml += `<div style="margin-bottom: 10px;"><strong>Final Step:</strong> ${log.current_step}</div>`;
-				}
-				if (log.overall_percentage) {
-					reportHtml += `<div style="margin-bottom: 10px;"><strong>Progress:</strong> ${log.overall_percentage}% complete</div>`;
-				}
-				if (log.updated_at) {
-					reportHtml += `<div style="margin-bottom: 10px;"><strong>Completed:</strong> ${log.updated_at}</div>`;
-				}
-
-				reportHtml += '</div>';
-			}
-
-			// Close button
-			reportHtml += '<div style="text-align: right; margin-top: 20px;">';
-			reportHtml += '<button id="close-sync-report" style="background: #0073aa; color: white; border: none; padding: 8px 16px; border-radius: 3px; cursor: pointer;">Close</button>';
-			reportHtml += '</div>';
-
-			content.innerHTML = reportHtml;
-			modal.appendChild(content);
-			document.body.appendChild(modal);
-
-			// Add close functionality
-			document.getElementById('close-sync-report').addEventListener('click', () => {
-				document.body.removeChild(modal);
-			});
-
-			// Close on background click
-			modal.addEventListener('click', (e) => {
-				if (e.target === modal) {
-					document.body.removeChild(modal);
-				}
-			});
-		}
 
 		/**
 		 * Set sync in progress state

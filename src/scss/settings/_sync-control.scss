@@ -751,28 +751,7 @@
 // Sync History Table Styles
 .brag-book-sync-history-wrapper {
 	margin-top: var(--space-5, 1.25rem);
-
-	.tablenav {
-		margin-bottom: var(--space-4, 1rem);
-
-		.actions {
-			display: flex;
-			gap: var(--space-2, 0.5rem);
-		}
-	}
-
-	.wp-list-table {
-		.check-column {
-			width: 2.5%;
-			padding: var(--space-2, 0.5rem);
-		}
-
-		.actions-column {
-			.button {
-				margin-right: var(--space-1, 0.25rem);
-			}
-		}
-	}
+	overflow-x: auto;
 
 	// Status badge styles
 	.status-badge {

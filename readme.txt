@@ -93,6 +93,12 @@ Uninstalling the plugin removes all plugin settings, custom database tables, tra
 
 == Changelog ==
 
+= Unreleased =
+* Added: The Sync page shows a history of the last 50 syncs.
+* Changed: The Debug page no longer lists an old table that most sites do not have.
+* Fixed: The sync log records how many cases a manual sync processed.
+* Fixed: Delete All Data also empties the sync log.
+
 = 4.9.9-beta3 =
 * Fixed: Renaming a procedure in the BRAGBook app updates it on the site instead of adding a second one. Copies from earlier syncs are joined.
 * Added: The old address of a renamed procedure redirects to the new one.

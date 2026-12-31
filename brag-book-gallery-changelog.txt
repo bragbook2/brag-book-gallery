@@ -1,5 +1,13 @@
 === BRAGBook Gallery Changelog ===
 
+= Unreleased =
+
+* Added: `Sync_Page::render()` shows `Sync_History_Manager::render()` with the rows of `Database::get_recent_sync_logs( 50 )` (`brag_sync_log`). The query skips the empty per-batch `stage_3` rows of earlier versions.
+* Changed: `Debug_Database_Info` no longer lists `brag_book_sync_log`.
+* Fixed: `Sync_Ajax_Handler::handle_stage_3()` keeps one log row for all batches (option `brag_book_gallery_stage3_log_id`) and reads `created_posts`, `updated_posts` and `failed_cases`.
+* Fixed: `Sync_Page::delete_sync_residue()` truncates `brag_sync_log`, and `brag_book_sync_log` only when it exists.
+* Removed: the unused history table and the AJAX actions `brag_book_view_sync_log`, `brag_book_delete_sync_record`, `brag_book_delete_sync_records` and `brag_book_clear_sync_history`, with their code in `sync-admin.js`.
+
 = 4.9.9-beta3 (2026-12-31) =
 
 * Fixed: `create_or_update_procedure()` in `Chunked_Data_Sync` and `Data_Sync` finds the term with the new `Procedure_Term_Sync::find_term()`: by `procedure_id` term meta when the slug changed, by slug otherwise. Terms with the same `procedure_id` and parent whose slug is no longer in the API are joined into the lowest term ID; cases and child terms move, the copy is deleted.
