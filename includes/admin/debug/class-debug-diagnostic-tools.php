@@ -88,11 +88,6 @@ final class Debug_Diagnostic_Tools {
 				<?php esc_html_e( 'Advanced diagnostic tools for troubleshooting and debugging gallery functionality.', 'brag-book-gallery' ); ?>
 			</p>
 
-			<!-- Database Tables Check -->
-			<div class="diagnostic-section database-tables-section">
-				<?php $this->render_database_tables_check(); ?>
-			</div>
-
 			<!-- Term Order Tools -->
 			<div class="diagnostic-section term-order-tools-section">
 				<?php $this->render_term_order_tools(); ?>
@@ -281,62 +276,6 @@ final class Debug_Diagnostic_Tools {
 		}
 
 		return $cleared;
-	}
-
-	/**
-	 * Render the database tables check
-	 *
-	 * Verifies that required plugin database tables exist and reports row counts.
-	 *
-	 * @since 4.3.3
-	 *
-	 * @return void Outputs HTML directly
-	 */
-	private function render_database_tables_check(): void {
-		global $wpdb;
-
-		$tables = [
-			$wpdb->prefix . 'brag_sync_registry' => __( 'Sync Registry', 'brag-book-gallery' ),
-			$wpdb->prefix . 'brag_sync_log'      => __( 'Sync Log', 'brag-book-gallery' ),
-		];
-
-		?>
-		<h3><?php esc_html_e( 'Database Tables', 'brag-book-gallery' ); ?></h3>
-		<div class="system-status-rows">
-			<?php
-			$index = 0;
-			foreach ( $tables as $table_name => $label ) :
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-				$exists    = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table_name ) ) === $table_name;
-				$row_count = 0;
-
-				if ( $exists ) {
-					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-					$row_count = (int) $wpdb->get_var( "SELECT COUNT(*) FROM `{$table_name}`" );
-				}
-				?>
-				<div class="system-status-row<?php echo $index % 2 !== 0 ? ' system-status-row--alt' : ''; ?>">
-					<span class="system-status-label"><?php echo esc_html( $label ); ?></span>
-					<span class="system-status-value"><code><?php echo esc_html( $table_name ); ?></code></span>
-					<span class="system-status-value"><?php echo $exists ? esc_html( number_format_i18n( $row_count ) ) . ' ' . esc_html__( 'rows', 'brag-book-gallery' ) : '—'; ?></span>
-					<span class="system-status-indicator">
-						<?php if ( $exists ) : ?>
-							<span class="status-badge status-badge--success">
-								<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-							</span>
-						<?php else : ?>
-							<span class="status-badge status-badge--error">
-								<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-							</span>
-						<?php endif; ?>
-					</span>
-				</div>
-				<?php
-				++$index;
-			endforeach;
-			?>
-		</div>
-		<?php
 	}
 
 	/**

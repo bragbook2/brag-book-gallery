@@ -33,6 +33,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * related to the BRAGBook Gallery plugin.
  *
  * ## Features:
+ * - Plugin table check (created or missing, row count)
  * - Top 10 largest plugin options display
  * - Published gallery count
  * - Draft gallery count
@@ -74,6 +75,8 @@ final class Debug_Database_Info {
 		// Get post counts.
 		$gallery_count = wp_count_posts( 'brag_gallery' )->publish ?? 0;
 		$draft_count   = wp_count_posts( 'brag_gallery' )->draft ?? 0;
+
+		$this->render_database_tables_check();
 		?>
 		<h3><?php esc_html_e( 'Plugin Options (Top 10 by Size)', 'brag-book-gallery' ); ?></h3>
 		<?php if ( ! empty( $options ) ) : ?>
@@ -116,6 +119,66 @@ final class Debug_Database_Info {
 				</div>
 			</div>
 		<?php endif; ?>
+		<?php
+	}
+
+	/**
+	 * Render the database tables check
+	 *
+	 * Shows whether each plugin database table was created, and its row count.
+	 *
+	 * @since 4.3.3
+	 *
+	 * @return void Outputs HTML directly
+	 */
+	private function render_database_tables_check(): void {
+		global $wpdb;
+
+		$tables = [
+			$wpdb->prefix . 'brag_sync_registry' => __( 'Sync Registry', 'brag-book-gallery' ),
+			$wpdb->prefix . 'brag_sync_log'      => __( 'Sync Log', 'brag-book-gallery' ),
+			$wpdb->prefix . 'brag_book_sync_log' => __( 'Sync History', 'brag-book-gallery' ),
+		];
+
+		?>
+		<h3><?php esc_html_e( 'Database Tables', 'brag-book-gallery' ); ?></h3>
+		<p class="description"><?php esc_html_e( 'Only the older full sync creates Sync History. It is normal for that table to be missing on sites that use the stage sync.', 'brag-book-gallery' ); ?></p>
+		<div class="system-status-rows">
+			<?php
+			$index = 0;
+			foreach ( $tables as $table_name => $label ) :
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+				$exists = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table_name ) ) === $table_name;
+				$status = __( 'Missing', 'brag-book-gallery' );
+
+				if ( $exists ) {
+					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+					$row_count = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $table_name ) );
+					/* translators: %s: number of rows in the table */
+					$status = sprintf( _n( 'Created (%s row)', 'Created (%s rows)', $row_count, 'brag-book-gallery' ), number_format_i18n( $row_count ) );
+				}
+				?>
+				<div class="system-status-row<?php echo 0 !== $index % 2 ? ' system-status-row--alt' : ''; ?>">
+					<span class="system-status-label"><?php echo esc_html( $label ); ?></span>
+					<span class="system-status-value"><code><?php echo esc_html( $table_name ); ?></code></span>
+					<span class="system-status-value"><?php echo esc_html( $status ); ?></span>
+					<span class="system-status-indicator">
+						<?php if ( $exists ) : ?>
+							<span class="status-badge status-badge--success">
+								<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+							</span>
+						<?php else : ?>
+							<span class="status-badge status-badge--error">
+								<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+							</span>
+						<?php endif; ?>
+					</span>
+				</div>
+				<?php
+				++$index;
+			endforeach;
+			?>
+		</div>
 		<?php
 	}
 
