@@ -94,6 +94,14 @@ class Chunked_Data_Sync {
 	private array $practices_synced_for_providers = array();
 
 	/**
+	 * Matches procedures of this sync to their existing terms.
+	 *
+	 * @since 4.9.9
+	 * @var Procedure_Term_Sync
+	 */
+	private Procedure_Term_Sync $term_sync;
+
+	/**
 	 * Constructor
 	 */
 	public function __construct() {
@@ -511,6 +519,8 @@ class Chunked_Data_Sync {
 			$taxonomies->register_procedures_taxonomy();
 		}
 
+		$this->term_sync = new Procedure_Term_Sync( $terms );
+
 		foreach ( $terms as $category_index => $category ) {
 
 			// Process parent category — pass its position in the terms array as the order.
@@ -567,7 +577,7 @@ class Chunked_Data_Sync {
 		$term_description = '[brag_book_gallery view="procedure"]';
 
 		// Check if term already exists
-		$existing_term = get_term_by( 'slug', $slug, Taxonomies::TAXONOMY_PROCEDURES );
+		$existing_term = $this->term_sync->find_term( $data, $parent_id );
 
 		if ( $existing_term ) {
 			// Update existing term
