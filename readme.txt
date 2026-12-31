@@ -93,7 +93,7 @@ Uninstalling the plugin removes all plugin settings, custom database tables, tra
 
 == Changelog ==
 
-= Unreleased =
+= 4.9.9-beta4 =
 * Added: The Sync page shows a history of the last 50 syncs.
 * Changed: The Debug page no longer lists an old table that most sites do not have.
 * Fixed: The sync log records how many cases a manual sync processed.

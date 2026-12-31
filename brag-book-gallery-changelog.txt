@@ -1,6 +1,6 @@
 === BRAGBook Gallery Changelog ===
 
-= Unreleased =
+= 4.9.9-beta4 (2026-12-31) =
 
 * Added: `Sync_Page::render()` shows `Sync_History_Manager::render()` with the rows of `Database::get_recent_sync_logs( 50 )` (`brag_sync_log`). The query skips the empty per-batch `stage_3` rows of earlier versions.
 * Changed: `Debug_Database_Info` no longer lists `brag_book_sync_log`.
