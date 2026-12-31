@@ -93,6 +93,9 @@ Uninstalling the plugin removes all plugin settings, custom database tables, tra
 
 == Changelog ==
 
+= 4.9.9-beta2 =
+* Changed: The Database Info tab on the Debug page shows whether each plugin database table was created.
+
 = 4.9.9-beta1 =
 * Fixed: Choosing "All Providers" or another provider after coming from a provider page now updates the procedure menu too.
 * Fixed: Consultation forms, favorites, Load More and filters work on pages served from a cache.
