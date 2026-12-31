@@ -99,7 +99,7 @@ final class Sync_History_Manager {
 		$source = $record->sync_source ?? 'manual';
 
 		// The log holds site-local times, so mysql2date() and not wp_date().
-		$started = mysql2date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $record->started_at );
+		$started = (string) mysql2date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $record->started_at );
 		?>
 		<tr>
 			<td><?php echo esc_html( $started ); ?></td>
